@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诂论 Gulun - 中英双语中国诗词赏析 | Chinese Poetry with English Translation</title>
+    <meta name="description" content="诂论 Gulun 是一个中英双语中国诗词赏析平台，为全球诗词爱好者提供经典中国诗词原文、英文翻译与深度赏析解读。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2C3E2D;
+            --secondary: #4A5D4A;
+            --accent: #8B7355;
+            --cream: #FAF8F5;
+            --warm-cream: #F5F0E8;
+            --gold: #C4A35A;
+            --text-dark: #1a1a1a;
+            --text-light: #666;
+            --border: rgba(44, 62, 45, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Playfair Display', serif;
+            background: var(--cream);
+            color: var(--text-dark);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 20px 60px;
+            background: linear-gradient(180deg, var(--cream) 0%, var(--warm-cream) 100%);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=1920&q=80') center/cover;
+            opacity: 0.08;
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        .scroll-indicator i {
+            font-size: 24px;
+            color: var(--secondary);
+        }
+
+        /* Featured Poems Section */
+        .featured-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .section-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--secondary);
+            font-style: italic;
+        }
+
+        .poets-grid {
+            display: grid;
+            gap: 80px;
+        }
+
+        .poet-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .poet-section:nth-child(even) {
+            direction: rtl;
+        }
+
+        .poet-section:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .poet-info {
+            padding: 20px;
+        }
+
+        .poet-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--border);
+            font-family: 'Playfair Display', serif;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .poet-name {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .poet-meta {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.95rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .poet-desc {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            line-height: 1.9;
+        }
+
+        .poet-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: gap 0.3s ease;
+        }
+
+        .poet-link:hover {
+            gap: 15px;
+        }
+
+        .poems-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .poem-card {
+            background: var(--cream);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .poem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .poem-image {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .poem-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+        }
+
+        .poem-dynasty {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            color: white;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.85rem;
+            z-index: 1;
+        }
+
+        .poem-content {
+            padding: 25px;
+        }
+
+        .poem-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .poem-translation {
+            font-family: 'Lora', serif;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .poem-btn {
+            color: var(--accent);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 100px 0;
+            background: var(--warm-cream);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-icon i {
+            font-size: 32px;
+            color: white;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .feature-desc {
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 100px 0;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        .stats-intro {
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .stats-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .stats-desc {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .about-link {
+            color: var(--gold);
+            text-decoration: none;
+            font-family: 'Noto Sans SC', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: gap 0.3s ease;
+        }
+
+        .about-link:hover {
+            gap: 15px;
+        }
+
+        /* Testimonials Section */
+        .testimonials-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .testimonial-card {
+            background: var(--cream);
+            padding: 40px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .testimonial-card::before {
+            content: '"';
+            font-size: 80px;
+            color: var(--border);
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-family: 'Playfair Display', serif;
+            line-height: 1;
+        }
+
+        .testimonial-text {
+            font-size: 1rem;
+            color: var(--text-light);
+            line-height: 1.9;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .author-name {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 3px;
+        }
+
+        .author-title {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .cta-desc {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.9;
+        }
+
+        .cta-btn {
+            background: white;
+            color: var(--primary);
+            padding: 18px 50px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--text-dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .footer-brand p {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.8;
+        }
+
+        .footer-links h4 {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            color: var(--gold);
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 30px;
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--cream);
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-header {
+            padding: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-author {
+            font-family: 'Noto Sans SC', sans-serif;
+            opacity: 0.9;
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .poem-original {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 2.2;
+            color: var(--primary);
+        }
+
+        .poem-divider {
+            width: 100px;
+            height: 2px;
+            background: var(--gold);
+            margin: 30px auto;
+        }
+
+        .poem-translation-full {
+            font-family: 'Lora', serif;
+            font-size: 1.1rem;
+            text-align: center;
+            line-height: 2;
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .poet-section {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .poet-section:nth-child(even) {
+                direction: ltr;
+            }
+
+            .features-grid,
+            .testimonials-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.3rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .features-grid,
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 30px;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .modal-body {
+                padding: 25px;
+            }
+
+            .poem-original {
+                font-size: 1.2rem;
+            }
+
+            .poem-translation-full {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">Classical Chinese Poetry · Bilingual</div>
+            <h1 class="hero-title">Where Ancient<br>Verses Breathe</h1>
+            <p class="hero-subtitle">古典诗词何处寻</p>
+            <p class="hero-desc">Discover the timeless beauty of classical Chinese poetry — original texts, elegant English translations, and insightful interpretations for the global reader.</p>
+            <div class="hero-buttons">
+                <a href="#featured" class="btn btn-primary">
+                    <i class="fas fa-book-open"></i>
+                    Explore Poems 探索诗词
+                </a>
+                <a href="#features" class="btn btn-secondary">
+                    Learn More 了解更多
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Featured Poems Section -->
+    <section class="featured-section" id="featured">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">精选诗词</h2>
+                <p class="section-subtitle">Featured Poems</p>
+            </div>
+
+            <div class="poets-grid">
+                <!-- Li Bai -->
+                <div class="poet-section">
+                    <div class="poet-info">
+                        <div class="poet-number">01</div>
+                        <h3 class="poet-name">Li Bai 李白</h3>
+                        <p class="poet-meta">701–762 · The Immortal Poet · Romantic & Bold</p>
+                        <p class="poet-desc">唐代伟大的浪漫主义诗人，被后人誉为"诗仙"。其诗豪放飘逸，想象丰富，语言流转自然。</p>
+                        <a href="#" class="poet-link" onclick="filterByAuthor('李白'); return false;">
+                            All by Li Bai <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="poems-list">
+                        <article class="poem-card" onclick="openPoemModal('jingyesi')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Quiet Night Thought 静夜思</h4>
+                                <p class="poem-translation">Before my bed a pool of light — Is it hoarfrost upon the ground? Eyes raised, I see the moon so bright; Head bent, in homesickness I'm drowned.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                        <article class="poem-card" onclick="openPoemModal('jiangjiu')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Invitation to Wine 将进酒</h4>
+                                <p class="poem-translation">Do you not see the Yellow River come from the sky, Rushing into the sea and ne'er come back?</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Du Fu -->
+                <div class="poet-section">
+                    <div class="poet-info">
+                        <div class="poet-number">02</div>
+                        <h3 class="poet-name">Du Fu 杜甫</h3>
+                        <p class="poet-meta">712–770 · The Sage of Poetry · Profound & Resolute</p>
+                        <p class="poet-desc">唐代伟大的现实主义诗人，被后人尊称为"诗圣"。其诗沉郁顿挫，忧国忧民。</p>
+                        <a href="#" class="poet-link" onclick="filterByAuthor('杜甫'); return false;">
+                            All by Du Fu <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="poems-list">
+                        <article class="poem-card" onclick="openPoemModal('chunwang')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1518173946687-a4c036bc6e67?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Spring View 春望</h4>
+                                <p class="poem-translation">On war-torn land streams flow and mountains stand; In vernal town grass and weeds are o'ergrown.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                        <article class="poem-card" onclick="openPoemModal('denggao')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">On the Height 登高</h4>
+                                <p class="poem-translation">The wind so swift, the sky so wide, apes wail and cry; Water so clear and beach so white, birds wheel and fly.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Wang Wei -->
+                <div class="poet-section">
+                    <div class="poet-info">
+                        <div class="poet-number">03</div>
+                        <h3 class="poet-name">Wang Wei 王维</h3>
+                        <p class="poet-meta">701–761 · The Buddha of Poetry · Zen & Ethereal</p>
+                        <p class="poet-desc">唐代诗人、画家。其诗以山水田园诗著称，诗中有画，画中有诗，意境深远。</p>
+                        <a href="#" class="poet-link" onclick="filterByAuthor('王维'); return false;">
+                            All by Wang Wei <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="poems-list">
+                        <article class="poem-card" onclick="openPoemModal('luzhai')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">The Deer Enclosure 鹿柴</h4>
+                                <p class="poem-translation">I see no one in mountains deep, But hear a voice where am I?</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                        <article class="poem-card" onclick="openPoemModal('shanju')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Autumn Evening in the Mountains 山居秋暝</h4>
+                                <p class="poem-translation">After fresh rain in mountains bare, Autumn permeates evening air.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Bai Juyi -->
+                <div class="poet-section">
+                    <div class="poet-info">
+                        <div class="poet-number">04</div>
+                        <h3 class="poet-name">Bai Juyi 白居易</h3>
+                        <p class="poet-meta">772–846 · The Devil of Poetry · Plain & Sincere</p>
+                        <p class="poet-desc">唐代伟大的现实主义诗人，其诗语言通俗易懂，老妪能解。</p>
+                        <a href="#" class="poet-link" onclick="filterByAuthor('白居易'); return false;">
+                            All by Bai Juyi <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="poems-list">
+                        <article class="poem-card" onclick="openPoemModal('wenliu')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">An Invitation 问刘十九</h4>
+                                <p class="poem-translation">My new brew gives green glow; My red clay stove flames up.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                        <article class="poem-card" onclick="openPoemModal('caoyuan')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1502786129293-79981df4e689?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Grass on the Ancient Plain 赋得古原草送别</h4>
+                                <p class="poem-translation">Wild grasses spread o'er ancient plain; With spring and fall they come and go.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Han Shan -->
+                <div class="poet-section">
+                    <div class="poet-info">
+                        <div class="poet-number">05</div>
+                        <h3 class="poet-name">Han Shan 寒山</h3>
+                        <p class="poet-meta">约 8–9 世纪 · The Zen Hermit · Solitary & Transcendent</p>
+                        <p class="poet-desc">唐代隐逸诗人，其诗语言通俗，意境深远，富有禅意。</p>
+                        <a href="#" class="poet-link" onclick="filterByAuthor('寒山'); return false;">
+                            All by Han Shan <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="poems-list">
+                        <article class="poem-card" onclick="openPoemModal('hanshan1')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Long, Long the Pathway to Cold Hill 寒山道</h4>
+                                <p class="poem-translation">Long, long the pathway to Cold Hill; Drear, drear the waterside so chill.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                        <article class="poem-card" onclick="openPoemModal('hanshan2')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&q=80')">
+                                <span class="poem-dynasty">Tang Dynasty 唐代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Cold Mountain Is Full of Wonders 寒山满</h4>
+                                <p class="poem-translation">Cold Mountain is full of strange sights; Men who climb here are always scared.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Li Qingzhao -->
+                <div class="poet-section">
+                    <div class="poet-info">
+                        <div class="poet-number">06</div>
+                        <h3 class="poet-name">Li Qingzhao 李清照</h3>
+                        <p class="poet-meta">1084–1155 · Master of Ci · Graceful & Lyrical</p>
+                        <p class="poet-desc">宋代女词人，婉约词派代表，有"千古第一才女"之称。</p>
+                        <a href="#" class="poet-link" onclick="filterByAuthor('李清照'); return false;">
+                            All by Li Qingzhao <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="poems-list">
+                        <article class="poem-card" onclick="openPoemModal('shengsheng')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500&q=80')">
+                                <span class="poem-dynasty">Song Dynasty 宋代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Slow, Slow Tune 声声慢</h4>
+                                <p class="poem-translation">I look for what I miss; I know not what it is. I feel so sad, so drear, So lonely, without cheer.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                        <article class="poem-card" onclick="openPoemModal('rumengling')">
+                            <div class="poem-image" style="background-image: url('https://images.unsplash.com/photo-1455659817273-f96807779a8a?w=500&q=80')">
+                                <span class="poem-dynasty">Song Dynasty 宋代</span>
+                            </div>
+                            <div class="poem-content">
+                                <h4 class="poem-title">Like a Dream 如梦令</h4>
+                                <p class="poem-translation">Last night the strong wind blew with a rain fine; Sound sleep did not dispel the aftertaste of wine.</p>
+                                <span class="poem-btn">Read 阅读 <i class="fas fa-arrow-right"></i></span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">为何选择诂论</h2>
+                <p class="section-subtitle">Why Gulun</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="feature-title">Original Texts 原典</h3>
+                    <p class="feature-desc">Curated classics from Tang, Song, Yuan, Ming, and Qing dynasties — the finest of Chinese literary tradition.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h3 class="feature-title">Elegant Translation 译文</h3>
+                    <p class="feature-desc">Meticulously crafted English translations that preserve rhythm, imagery, and cultural depth of the originals.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="feature-title">Deep Analysis 赏析</h3>
+                    <p class="feature-desc">Multi-dimensional interpretation covering imagery, allusions, and historical context to unlock the world within each poem.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-columns"></i>
+                    </div>
+                    <h3 class="feature-title">Bilingual Layout 双语</h3>
+                    <p class="feature-desc">Side-by-side Chinese-English presentation — a perfect tool for language learning and cultural exploration.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 class="feature-title">Poet Profiles 诗人</h3>
+                    <p class="feature-desc">Discover the lives and creative journeys behind each poet, transforming verses into living stories.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3 class="feature-title">Global Community 全球</h3>
+                    <p class="feature-desc">Join poetry lovers from around the world — share insights, exchange thoughts, and explore Eastern poetics together.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-intro">
+                <h2 class="stats-title">Bridging millennia through poetry, across languages and cultures</h2>
+                <p class="stats-desc">Founded in 2026, Gulun is dedicated to building a bridge between classical Chinese poetry and global readers. "诂" means to interpret ancient texts, while "论" means to discuss and exchange ideas — through meticulous translation and vivid interpretation, we breathe new life into millennia-old verses for the modern world.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">300+</div>
+                    <div class="stat-label">Curated Poems 精选诗词</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">80+</div>
+                    <div class="stat-label">Featured Poets 诗人风采</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Dynasties Covered 朝代覆盖</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Global Readers 全球读者</div>
+                </div>
+            </div>
+
+            <a href="#" class="about-link">
+                Learn more about Gulun 了解更多关于诂论 <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">读者心声</h2>
+                <p class="section-subtitle">What Readers Say</p>
+            </div>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"As someone who knew nothing about Chinese poetry, Gulun opened a whole new world for me. The translations are beautiful and the commentaries make everything so accessible."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">ER</div>
+                        <div>
+                            <div class="author-name">Emily Roberts</div>
+                            <div class="author-title">Literature Enthusiast</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"诂论是我见过最用心的中国诗词英译平台。每次阅读都能感受到译者对诗歌的深刻理解与热爱。"</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">DC</div>
+                        <div>
+                            <div class="author-name">David Chen</div>
+                            <div class="author-title">Sinologist 汉学家</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"I use Gulun in my Chinese literature class. My students love the side-by-side bilingual format — it helps them appreciate both the original and the translation."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">SM</div>
+                        <div>
+                            <div class="author-name">Prof. Sarah Mitchell</div>
+                            <div class="author-title">Comparative Literature Professor</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title">Begin Your Poetic Journey</h2>
+            <p class="cta-desc">Millennia of words await you. Whether new to Chinese poetry or a seasoned enthusiast, Gulun opens a gateway to the poetic soul of the East.</p>
+            <a href="#featured" class="cta-btn">
+                <i class="fas fa-book-open"></i>
+                Start Exploring 开始探索
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>诂论 Gulun</h3>
+                    <p>Bridging millennia through poetry, across languages and cultures. 通过诗词，跨越时空，连接世界。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Explore 探索</h4>
+                    <ul>
+                        <li><a href="#">All Poems 全部诗词</a></li>
+                        <li><a href="#">Poets 诗人</a></li>
+                        <li><a href="#">Dynasties 朝代</a></li>
+                        <li><a href="#">Themes 主题</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Learn 学习</h4>
+                    <ul>
+                        <li><a href="#">Getting Started 入门</a></li>
+                        <li><a href="#">Translation Guide 翻译指南</a></li>
+                        <li><a href="#">Poetry Forms 诗词格律</a></li>
+                        <li><a href="#">Glossary 词汇表</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Community 社区</h4>
+                    <ul>
+                        <li><a href="#">About Us 关于我们</a></li>
+                        <li><a href="#">Contact 联系</a></li>
+                        <li><a href="#">Contribute 投稿</a></li>
+                        <li><a href="#">Support 支持</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 诂论 Gulun - 中英双语中国诗词赏析 | Chinese Poetry with English Translation</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Poem Modal -->
+    <div class="modal-overlay" id="poemModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">静夜思</h2>
+                <p class="modal-author" id="modalAuthor">李白 · Li Bai · 唐代 Tang Dynasty</p>
+            </div>
+            <div class="modal-body">
+                <div class="poem-original" id="poemOriginal">
+                    床前明月光，<br>
+                    疑是地上霜。<br>
+                    举头望明月，<br>
+                    低头思故乡。
+                </div>
+                <div class="poem-divider"></div>
+                <div class="poem-translation-full" id="poemTranslation">
+                    Before my bed a pool of light —<br>
+                    Is it hoarfrost upon the ground?<br>
+                    Eyes raised, I see the moon so bright;<br>
+                    Head bent, in homesickness I'm drowned.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Poem data
+        const poems = {
+            'jingyesi': {
+                title: '静夜思',
+                author: '李白',
+                authorEn: 'Li Bai',
+                dynasty: '唐代 Tang Dynasty',
+                original: '床前明月光，<br>疑是地上霜。<br>举头望明月，<br>低头思故乡。',
+                translation: 'Before my bed a pool of light —<br>Is it hoarfrost upon the ground?<br>Eyes raised, I see the moon so bright;<br>Head bent, in homesickness I\'m drowned.'
+            },
+            'jiangjiu': {
+                title: '将进酒',
+                author: '李白',
+                authorEn: 'Li Bai',
+                dynasty: '唐代 Tang Dynasty',
+                original: '君不见黄河之水天上来，<br>奔流到海不复回。<br>君不见高堂明镜悲白发，<br>朝如青丝暮成雪。',
+                translation: 'Do you not see the Yellow River come from the sky,<br>Rushing into the sea and ne\'er come back?<br>Do you not see the mirrors bright in chambers high,<br>Grieve o\'er your snow-white hair though once silk-black?'
+            },
+            'chunwang': {
+                title: '春望',
+                author: '杜甫',
+                authorEn: 'Du Fu',
+                dynasty: '唐代 Tang Dynasty',
+                original: '国破山河在，<br>城春草木深。<br>感时花溅泪，<br>恨别鸟惊心。',
+                translation: 'On war-torn land streams flow and mountains stand;<br>In vernal town grass and weeds are o\'ergrown.<br>Grieved o\'er the years, flowers make us shed tears;<br>Hating to part, hearing birds breaks our heart.'
+            },
+            'denggao': {
+                title: '登高',
+                author: '杜甫',
+                authorEn: 'Du Fu',
+                dynasty: '唐代 Tang Dynasty',
+                original: '风急天高猿啸哀，<br>渚清沙白鸟飞回。<br>无边落木萧萧下，<br>不尽长江滚滚来。',
+                translation: 'The wind so swift, the sky so wide, apes wail and cry;<br>Water so clear and beach so white, birds wheel and fly.<br>The boundless forest sheds its leaves shower by shower;<br>The endless river rolls its waves hour after hour.'
+            },
+            'luzhai': {
+                title: '鹿柴',
+                author: '王维',
+                authorEn: 'Wang Wei',
+                dynasty: '唐代 Tang Dynasty',
+                original: '空山不见人，<br>但闻人语响。<br>返景入深林，<br>复照青苔上。',
+                translation: 'I see no one in mountains deep,<br>But hear a voice where am I?<br>The setting sun through dense woods peeps,<br>And on the moss-grown path sheds fitful light.'
+            },
+            'shanju': {
+                title: '山居秋暝',
+                author: '王维',
+                authorEn: 'Wang Wei',
+                dynasty: '唐代 Tang Dynasty',
+                original: '空山新雨后，<br>天气晚来秋。<br>明月松间照，<br>清泉石上流。',
+                translation: 'After fresh rain in mountains bare,<br>Autumn permeates evening air.<br>Among pine-trees bright moonbeams peer;<br>O\'er crystal stones flows water clear.'
+            },
+            'wenliu': {
+                title: '问刘十九',
+                author: '白居易',
+                authorEn: 'Bai Juyi',
+                dynasty: '唐代 Tang Dynasty',
+                original: '绿蚁新醅酒，<br>红泥小火炉。<br>晚来天欲雪，<br>能饮一杯无？',
+                translation: 'My new brew gives green glow;<br>My red clay stove flames up.<br>At dusk it threatens snow.<br>Won\'t you come for a cup?'
+            },
+            'caoyuan': {
+                title: '赋得古原草送别',
+                author: '白居易',
+                authorEn: 'Bai Juyi',
+                dynasty: '唐代 Tang Dynasty',
+                original: '离离原上草，<br>一岁一枯荣。<br>野火烧不尽，<br>春风吹又生。',
+                translation: 'Wild grasses spread o\'er ancient plain;<br>With spring and fall they come and go.<br>Wild fire can\'t burn them up again;<br>They rise when vernal breezes blow.'
+            },
+            'hanshan1': {
+                title: '寒山道',
+                author: '寒山',
+                authorEn: 'Han Shan',
+                dynasty: '唐代 Tang Dynasty',
+                original: '冷冷冷，冷冷寒山路。<br>涧水淙淙响，<br>啾啾常有鸟。<br>寂寂更无人，<br>风风作风声。',
+                translation: 'Long, long the pathway to Cold Hill;<br>Drear, drear the waterside so chill.<br>Chirp, chirp, I often hear the bird;<br>Mute, mute, nobody says a word.'
+            },
+            'hanshan2': {
+                title: '寒山满',
+                author: '寒山',
+                authorEn: 'Han Shan',
+                dynasty: '唐代 Tang Dynasty',
+                original: '寒山道，无人到。<br>晴岚山头明，<br>松风满耳清。<br>独立望长空，<br>云深不知处。',
+                translation: 'Cold Mountain is full of strange sights;<br>Men who climb here are always scared.<br>When the moon shines, water glints clear;<br>When wind blows, grass rustles and snaps.'
+            },
+            'shengsheng': {
+                title: '声声慢',
+                author: '李清照',
+                authorEn: 'Li Qingzhao',
+                dynasty: '宋代 Song Dynasty',
+                original: '寻寻觅觅，冷冷清清，<br>凄凄惨惨戚戚。<br>乍暖还寒时候，<br>最难将息。',
+                translation: 'I look for what I miss;<br>I know not what it is.<br>I feel so sad, so drear,<br>So lonely, without cheer.<br>How hard is it to keep me fit in this lingering cold!'
+            },
+            'rumengling': {
+                title: '如梦令',
+                author: '李清照',
+                authorEn: 'Li Qingzhao',
+                dynasty: '宋代 Song Dynasty',
+                original: '昨夜雨疏风骤，<br>浓睡不消残酒。<br>试问卷帘人，<br>却道海棠依旧。<br>知否？知否？<br>应是绿肥红瘦。',
+                translation: 'Last night the strong wind blew with a rain fine;<br>Sound sleep did not dispel the aftertaste of wine.<br>I ask the maid rolling up the screen.<br>"The same crabapple," says she, "can be seen."<br>"But don\'t you know, Oh, don\'t you know<br>The red should languish and the green must grow?"'
+            }
+        };
+
+        // Open poem modal
+        function openPoemModal(poemId) {
+            const poem = poems[poemId];
+            if (!poem) return;
+
+            document.getElementById('modalTitle').textContent = poem.title;
+            document.getElementById('modalAuthor').textContent = `${poem.author} · ${poem.authorEn} · ${poem.dynasty}`;
+            document.getElementById('poemOriginal').innerHTML = poem.original;
+            document.getElementById('poemTranslation').innerHTML = poem.translation;
+            
+            document.getElementById('poemModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('poemModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal on overlay click
+        document.getElementById('poemModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Filter by author
+        function filterByAuthor(author) {
+            alert(`正在加载 ${author} 的所有作品...\n\n此功能需要后端支持，敬请期待！`);
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
