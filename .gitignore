@@ -6,3 +6,13 @@ backups/
 *.pem
 *.log
 .DS_Store
+
+# 密钥与配置
+.env
+.env.*
+*.key
+*secret*
+*apikey*
+*api_key*
+config.local.*
+credentials.*
