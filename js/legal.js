@@ -1,0 +1,14 @@
+/**
+ * 诂论 Gulun — 隐私政策 + 用户协议（使用 PageShell）
+ */
+(function() {
+'use strict';
+
+var PRIVACY_HTML = '<section class="legal-section"><div class="legal-container"><h1 class="legal-title">隐私政策</h1><p class="legal-date">最后更新：2026年6月24日</p><div class="legal-block"><h3>一、我们收集什么信息</h3><p>诂论 Gulun 仅收集以下必要信息：</p><ul><li><strong>访问统计：</strong>通过百度统计收集页面访问量、来源、设备类型等匿名数据，用于优化网站体验。</li><li><strong>注册信息：</strong>诗词社区注册时保存用户名和加密后的密码。不收集真实姓名、手机号或邮箱。</li><li><strong>用户内容：</strong>您主动发表的诗词和评论，公开可见。</li><li><strong>本地存储：</strong>暗色模式偏好保存在浏览器 localStorage，不上传服务器。</li></ul></div><div class="legal-block"><h3>二、如何使用信息</h3><ul><li>访问统计数据仅用于了解网站使用情况，改进内容和功能。</li><li>注册信息仅用于社区功能的身份认证。</li><li>我们<strong>不会</strong>将任何用户数据出售、出租或分享给第三方。</li></ul></div><div class="legal-block"><h3>三、Cookie 说明</h3><p>本网站仅使用以下类型的 Cookie：</p><ul><li><strong>功能性：</strong>暗色模式偏好（localStorage）。</li><li><strong>分析：</strong>百度统计记录访问行为，不包含个人信息。</li><li>不使用广告跟踪 Cookie 或第三方定向 Cookie。</li></ul></div><div class="legal-block"><h3>四、数据安全</h3><p>用户密码使用 bcrypt 加密存储，不可逆向解密。建议使用与其他网站不同的密码。</p></div><div class="legal-block"><h3>五、您的权利</h3><ul><li>您可以随时删除自己在社区发表的诗词和评论。</li><li>您可以联系管理员删除账户及所有关联数据。</li><li>您可以通过浏览器设置清除 localStorage 数据。</li></ul></div><div class="legal-block"><h3>六、第三方服务</h3><p>本网站使用以下第三方服务，请参阅其各自的隐私政策：</p><ul><li>百度统计 — <a href="https://tongji.baidu.com/" target="_blank" rel="noopener">tongji.baidu.com</a></li><li>BootCDN / jsDelivr（静态资源加速）</li></ul></div><div class="legal-block"><h3>七、联系方式</h3><p>如有隐私相关问题：📧 gulun.cloud@gmail.com</p></div></div></section>';
+
+var TERMS_HTML = '<section class="legal-section"><div class="legal-container"><h1 class="legal-title">用户协议</h1><p class="legal-date">最后更新：2026年6月24日</p><div class="legal-block"><h3>一、服务说明</h3><p>诂论 Gulun 是中英双语中国古典诗词赏析平台，提供诗词阅读、AI作诗、诗词社区等服务。使用本网站即表示您同意本协议的全部条款。</p></div><div class="legal-block"><h3>二、用户注册</h3><ul><li>诗词社区功能需要注册账户，需提供用户名和密码。</li><li>用户名不得含有违法、辱骂、冒充他人等内容。</li><li>您对使用自己账户进行的所有活动负责。</li></ul></div><div class="legal-block"><h3>三、社区行为规范</h3><p>在诗词社区发表内容时，您同意：</p><ul><li>不发布违法、色情、暴力、人身攻击或仇恨言论。</li><li>不发布广告、垃圾信息或恶意链接。</li><li>尊重他人的著作权和知识产权。</li><li>诗词作品应保持与古典诗词相关的主题和风格。</li></ul><p>违反以上规范的内容将被删除，严重违规者将被封禁账户。</p></div><div class="legal-block"><h3>四、知识产权</h3><ul><li>古典诗词原文及其英译为公共领域或授权使用内容。</li><li>诗词赏析、网站设计、代码等原创内容的版权归诂论 Gulun 所有。</li><li>您在社区发表的原创诗词版权归您本人所有，但授予诂论 Gulun 在网站内展示该内容的永久许可。</li></ul></div><div class="legal-block"><h3>五、免责声明</h3><ul><li>本网站提供的诗词赏析为学术性解读，不代表唯一正确答案。</li><li>AI生成诗词内容由算法生成，不反映网站运营者观点。</li><li>我们会尽力维护网站稳定运行，但不保证服务不中断。</li></ul></div><div class="legal-block"><h3>六、协议修改</h3><p>我们保留随时修改本协议的权利。重大变更将在网站显著位置公告。继续使用本网站即表示接受修改后的协议。</p></div><div class="legal-block"><h3>七、适用法律</h3><p>本协议适用中华人民共和国法律。如发生争议，双方应友好协商解决。</p><p>📧 联系：gulun.cloud@gmail.com</p></div></div></section>';
+
+window.renderPrivacy = function() { PageShell('privacy', PRIVACY_HTML); };
+window.renderTerms   = function() { PageShell('terms', TERMS_HTML); };
+
+})();

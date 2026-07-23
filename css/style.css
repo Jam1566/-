@@ -1,0 +1,2417 @@
+/* ================================================================
+   诂论 Gulun — 样式系统
+   设计：深绿底色 · 米白卡片 · 金棕点缀 · 诗词专属排版
+   ================================================================ */
+
+:root {
+  --font-display: "STSong","Songti SC","SimSun","Noto Serif SC",serif;
+  --font-ui: system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",sans-serif;
+  --font-en: Georgia,"Times New Roman",serif;
+  --primary: var(--primary);
+  --secondary: var(--secondary);
+  --accent: var(--accent);
+  --cream: var(--cream);
+  --warm-cream: var(--warm-cream);
+  --gold: var(--gold);
+  --text-dark: var(--text-dark);
+  --text-light: var(--text-light);
+  --border: rgba(44,62,45,0.1);
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+  --radius: 12px;
+  --radius-lg: 20px;
+  --nav-height: 72px;
+  --max-width: 1400px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* 加载动画 */
+.app-loader{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--cream)}
+.app-loader-spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:lds-spin .8s linear infinite;margin-bottom:16px}
+@keyframes lds-spin{to{transform:rotate(360deg)}}
+.app-loader p{font-size:1.2rem;color:var(--primary);font-weight:600;font-family:var(--font-display);letter-spacing:2px}
+
+/* 页面切换过渡 */
+#app{animation:pageIn .25s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes revealUp{from{opacity:.7;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes revealScale{from{opacity:.8;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+html{scroll-behavior:auto} /* Lenis handles smooth scrolling */
+html.lenis{scroll-behavior:auto}
+
+/* ====== Lenis 平滑滚动 ====== */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ====== 滚动渐入动画（增强版） ====== */
+.reveal{will-change:transform,opacity}
+.reveal-up.revealed{animation:revealUp .6s cubic-bezier(.25,.46,.45,.94) both}
+.reveal-scale.revealed{animation:revealScale .5s cubic-bezier(.25,.46,.45,.94) both}
+
+/* data-reveal 属性驱动的新动画系统 */
+[data-reveal] {
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(.25,.46,.45,.94), transform 0.7s cubic-bezier(.25,.46,.45,.94);
+}
+[data-reveal="up"] { transform: translateY(30px); }
+[data-reveal="down"] { transform: translateY(-30px); }
+[data-reveal="left"] { transform: translateX(-30px); }
+[data-reveal="right"] { transform: translateX(30px); }
+[data-reveal="scale"] { transform: scale(0.92); }
+[data-reveal="fade"] { transform: none; }
+
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translate(0) scale(1);
+}
+
+/* Staggered delays for child cards */
+.poems-grid.reveal .poem-mini:nth-child(1){transition-delay:0s}
+.poems-grid.reveal .poem-mini:nth-child(2){transition-delay:.06s}
+.poems-grid.reveal .poem-mini:nth-child(3){transition-delay:.12s}
+.poems-grid.reveal .poem-mini:nth-child(4){transition-delay:.18s}
+.poems-grid.reveal .poem-mini:nth-child(5){transition-delay:.24s}
+.poems-grid.reveal .poem-mini:nth-child(n+6){transition-delay:.3s}
+
+.feature-card.reveal-up:nth-child(1){transition-delay:0s}
+.feature-card.reveal-up:nth-child(2){transition-delay:.1s}
+.feature-card.reveal-up:nth-child(3){transition-delay:.2s}
+
+/* ====== 视差元素 ====== */
+[data-parallax-speed] {
+  transition: transform 0.1s linear;
+  will-change: transform;
+}
+
+/* ====== 磁力悬浮卡片 ====== */
+[data-magnetic] {
+  transition: transform 0.4s cubic-bezier(.23,1,.32,1), box-shadow 0.4s cubic-bezier(.23,1,.32,1);
+}
+
+/* ====== 浮动动画元素 ====== */
+[data-float] {
+  transition: transform 0.2s ease-out;
+}
+body{
+  font-family:var(--font-display);
+  background:var(--cream);color:var(--text-dark);
+  line-height:1.8;overflow-x:hidden
+}
+
+/* Nav */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:var(--nav-height);
+  background:rgba(250,248,245,0.95);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid transparent;
+  display:flex;align-items:center;
+  transition:box-shadow .3s,border-color .3s;
+  will-change:transform
+}
+.nav.scrolled{border-bottom-color:var(--border);box-shadow:0 2px 16px rgba(0,0,0,.06)}
+.nav-inner{
+  width:100%;max-width:var(--max-width);margin:0 auto;
+  padding:0 40px;display:flex;align-items:center;justify-content:space-between
+}
+.nav-brand{
+  font-size:1.6rem;font-weight:700;color:var(--primary);
+  text-decoration:none;display:flex;align-items:center;gap:6px
+}
+.nav-brand sup{font-size:.65rem;color:var(--gold);font-weight:400;margin-left:2px}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{
+  font-family:var(--font-ui);
+  font-size:.9rem;color:var(--text-light);text-decoration:none;
+  font-weight:500;transition:color .2s;padding:4px 0;
+  border-bottom:2px solid transparent
+}
+.nav-links a:hover,.nav-links a.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Nav Search */
+.nav-search{
+  position:relative;display:flex;align-items:center
+}
+.nav-search-input{
+  width:240px;height:40px;padding:0 44px 0 16px;
+  border:1px solid var(--border);border-radius:20px;
+  background:#fff;font-family:var(--font-ui);
+  font-size:.85rem;color:var(--text-dark);outline:none;
+  transition:all .2s
+}
+.nav-search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(196,163,90,.15)}
+.nav-search-input::placeholder{color:var(--text-light)}
+.nav-search-clear{
+  position:absolute;right:32px;width:20px;height:20px;
+  border:none;background:none;color:var(--text-light);
+  font-size:14px;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;opacity:0;
+  transition:opacity .2s
+}
+.nav-search-input:not(:placeholder-shown) + .nav-search-clear{opacity:1}
+.nav-search-clear:hover{color:var(--primary)}
+.nav-search-icon{
+  position:absolute;right:12px;color:var(--text-light);font-size:14px
+}
+
+/* Hamburger Menu (mobile) */
+.nav-hamburger{
+  display:none;width:36px;height:36px;border:none;background:none;
+  cursor:pointer;flex-direction:column;justify-content:center;gap:5px;
+  padding:6px;z-index:1001
+}
+.nav-hamburger span{
+  display:block;width:100%;height:2px;background:var(--primary);
+  border-radius:2px;transition:transform .3s,opacity .3s
+}
+.nav-hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-hamburger.active span:nth-child(2){opacity:0}
+.nav-hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Nav actions (search + theme toggle) */
+.nav-actions{
+  display:flex;align-items:center;gap:12px
+}
+
+/* Mobile nav overlay */
+.nav-mobile-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);
+  z-index:999;opacity:0;transition:opacity .3s
+}
+.nav-mobile-overlay.active{display:block;opacity:1}
+
+/* Hero */
+.hero{
+  min-height:70vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;
+  padding:calc(var(--nav-height) + 60px) 20px 80px;
+  /* 渐变底色 + 宣纸纤维纹理 */
+  background:
+    linear-gradient(180deg,var(--cream) 0%,var(--warm-cream) 100%);
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,var(--cream) 0%,var(--warm-cream) 100%);
+  position:relative;overflow:hidden
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(44,62,45,0.04) 0%,transparent 50%),
+             radial-gradient(circle at 70% 60%,rgba(139,115,85,0.03) 0%,transparent 50%);
+  pointer-events:none;z-index:2
+}
+
+/* 3D山水背景画布 */
+.hero-3d-canvas{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none
+}
+
+/* 文字遮罩层：微微柔化3D背景，以文字可读为度 */
+.hero-text-overlay{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(250,248,245,0.35) 0%,rgba(250,248,245,0.18) 55%,rgba(250,248,245,0.08) 100%)
+}
+
+.hero-content{position:relative;z-index:3;max-width:800px}
+/* 徽章 — 印章风格 */
+.hero-badge{
+  display:inline-block;padding:8px 20px;background:#c0392b;
+  color:#fef0e0;font-size:.78rem;letter-spacing:3px;margin-bottom:28px;
+  font-family:var(--font-display);border-radius:3px;
+  box-shadow:0 2px 12px rgba(192,57,43,.35),0 0 0 6px rgba(250,248,245,0.5);
+  transform:rotate(-1deg)
+}
+/* 标题 — 水墨渲染 text-shadow 叠层 */
+.hero-title{
+  font-size:clamp(2.4rem,5vw,3.6rem);font-weight:800;color:var(--primary);
+  margin-bottom:16px;line-height:1.25;letter-spacing:2px;
+  text-shadow:
+    0 0 18px rgba(250,248,245,0.95),
+    0 0 36px rgba(250,248,245,0.7),
+    0 2px 4px rgba(44,62,45,.2),
+    2px 4px 8px rgba(44,62,45,.1)
+}
+/* 毛笔笔触装饰线（标题下方） */
+.hero-title::after{
+  content:'';display:block;width:100px;height:3px;
+  margin:18px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(196,163,90,.6) 15%,var(--gold) 50%,rgba(196,163,90,.6) 85%,transparent);
+  border-radius:0 2px 0 2px
+}
+.hero-title em{font-style:normal;color:var(--accent);text-shadow:0 0 10px rgba(139,115,85,.3)}
+.hero-subtitle{font-family:var(--font-en);font-size:clamp(1.1rem,2vw,1.5rem);color:var(--secondary);font-style:italic;margin-bottom:16px;text-shadow:0 0 8px rgba(250,248,245,0.85),0 1px 2px rgba(0,0,0,0.1)}
+.hero-desc{font-size:1.05rem;color:var(--text-light);max-width:520px;margin:0 auto 36px;text-shadow:0 0 6px rgba(250,248,245,0.8);letter-spacing:.5px}
+.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+/* Buttons */
+.btn{
+  padding:14px 36px;border-radius:50px;text-decoration:none;
+  font-family:var(--font-ui);font-weight:500;
+  transition:all .3s;display:inline-flex;align-items:center;gap:8px
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--secondary);transform:translateY(-2px)}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-small{padding:8px 18px;font-size:.8rem;border-radius:24px}
+
+/* Dynasty filter */
+.dynasty-filters{
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:16px;padding:0 20px
+}
+.dynasty-filter{
+  padding:7px 18px;border:2px solid var(--gold);border-radius:6px;
+  background:transparent;font-size:.8rem;font-weight:500;color:var(--accent);
+  cursor:pointer;transition:all .25s;font-family:var(--font-ui);
+  letter-spacing:1px
+}
+.dynasty-filter:hover{border-color:var(--accent);background:rgba(196,163,90,.08);color:var(--accent)}
+.dynasty-filter.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(139,115,85,.25)}
+
+/* Poet filter */
+.poet-filters{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:48px;padding:0 20px
+}
+.poet-filter{
+  padding:8px 22px;border:1px solid var(--border);border-radius:100px;
+  background:#fff;font-size:.82rem;font-weight:500;color:var(--text-light);
+  cursor:pointer;transition:all .2s;font-family:var(--font-ui)
+}
+.poet-filter:hover{border-color:var(--primary);color:var(--primary)}
+.poet-filter.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Featured Section */
+.featured-section{padding:80px 0;background:#fff}
+.container{max-width:var(--max-width);margin:0 auto;padding:0 40px}
+.section-header{text-align:center;margin-bottom:60px;position:relative}
+.section-title{font-size:2.2rem;color:var(--primary);margin-bottom:8px}
+.section-subtitle{font-family:var(--font-en);font-size:1.1rem;color:var(--secondary);font-style:italic}
+
+/* ───── 中国传统式章节分隔线 ───── */
+/* 卷轴式横线：中间展开，两端收窄 */
+.section-header::after{
+  content:'';display:block;width:120px;height:3px;
+  margin:16px auto 0;
+  background:linear-gradient(90deg,transparent 0%,var(--gold) 20%,var(--gold) 50%,var(--accent) 80%,transparent 100%);
+  border-radius:2px
+}
+/* 鱼尾纹装饰点（标题两侧） */
+.section-header.fishtail::before{
+  content:'◆';font-size:.4rem;color:var(--accent);letter-spacing:16px;
+  display:block;margin-bottom:8px;opacity:.6
+}
+
+/* 云纹分隔线（section 之间） */
+.scroll-divider{
+  display:block;width:100%;max-width:400px;height:20px;
+  margin:0 auto;position:relative;opacity:.25
+}
+.scroll-divider::before{
+  content:'';position:absolute;top:50%;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent) 20%,var(--accent) 80%,transparent)
+}
+.scroll-divider::after{
+  content:'◇';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:.5rem;color:var(--accent);background:inherit;padding:0 8px
+}
+
+/* Poet card layout (left poet info, right poems grid) */
+.poet-card{
+  display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start;
+  padding:40px 0;border-top:1px solid var(--border)
+}
+.poet-card:first-child{border-top:none}
+.poet-info-sticky{position:sticky;top:calc(var(--nav-height) + 20px)}
+.poet-number{font-size:3.5rem;font-weight:700;color:var(--border);font-family:var(--font-en);line-height:1;margin-bottom:12px}
+.poet-name{font-size:1.8rem;color:var(--primary);margin-bottom:4px}
+.poet-meta{font-family:var(--font-ui);font-size:.88rem;color:var(--secondary);margin-bottom:12px}
+.poet-desc{font-size:.92rem;color:var(--text-light);line-height:1.7}
+
+/* Poem mini-cards — 古籍书页风格 */
+.poems-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.poem-mini{
+  background:var(--cream);border-radius:2px;padding:24px 20px 20px;
+  cursor:pointer;transition:all .35s cubic-bezier(.4,0,.2,1);
+  border:1px solid var(--border);position:relative;overflow:hidden;
+  /* 宣纸纹理 */
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(139,115,85,.03) 28px,rgba(139,115,85,.03) 29px),
+    repeating-linear-gradient(90deg,transparent,transparent 1px,rgba(139,115,85,.015) 1px,rgba(139,115,85,.015) 2px)
+}
+/* 顶边仿毛笔笔触装饰线 */
+.poem-mini::before{
+  content:'';position:absolute;top:0;left:8px;right:8px;height:2px;
+  background:linear-gradient(90deg,transparent 0%,var(--accent) 15%,var(--gold) 50%,var(--accent) 85%,transparent 100%);
+  opacity:0;transition:opacity .35s
+}
+/* 右上角印章 */
+.poem-mini::after{
+  content:attr(data-seal);
+  position:absolute;top:10px;right:12px;
+  font-size:.65rem;color:#c0392b;font-weight:700;
+  border:1.5px solid rgba(192,57,43,.35);border-radius:3px;
+  padding:1px 5px;opacity:0;transform:rotate(3deg);
+  transition:all .35s;font-family:var(--font-display);
+  letter-spacing:1px;pointer-events:none
+}
+.poem-mini:hover{
+  box-shadow:3px 6px 20px rgba(0,0,0,.12);
+  border-color:var(--accent)
+}
+.poem-mini:hover::before{opacity:.6}
+.poem-mini:hover::after{opacity:1}
+/* 磁力悬浮时禁用旧hover transform，改为JS驱动 */
+.poem-mini[data-magnetic]:hover {
+  transform: none;
+}
+/* 首字放大 */
+.poem-mini-title::first-letter{font-size:1.25em;color:var(--accent)}
+.poem-mini-title{font-size:1.05rem;color:var(--primary);font-weight:600;margin-bottom:4px}
+.poem-mini-title-en{font-family:var(--font-en);font-size:.78rem;color:var(--text-light);font-style:italic;margin-bottom:8px}
+.poem-mini-line{font-size:.82rem;color:var(--secondary);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.8}
+.poem-mini-view{font-size:.75rem;color:var(--accent);margin-top:10px;font-family:var(--font-ui);opacity:.7;transition:opacity .25s}
+.poem-mini:hover .poem-mini-view{opacity:1}
+
+/* Modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  z-index:2000;justify-content:center;align-items:center;padding:20px
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:#fff;border-radius:var(--radius-lg);max-width:800px;width:100%;
+  max-height:85vh;overflow-y:auto;position:relative;box-shadow:var(--shadow-lg)
+}
+.modal-close{
+  position:fixed;top:16px;right:24px;width:36px;height:36px;
+  background:rgba(255,255,255,.9);border:none;border-radius:50%;
+  font-size:22px;cursor:pointer;z-index:2001;display:flex;
+  align-items:center;justify-content:center;color:var(--text-dark);
+  transition:all .2s
+}
+.modal-close:hover{background:#fff;transform:scale(1.1)}
+.modal-header{padding:36px 40px 0;text-align:center}
+.modal-title{font-size:2rem;color:var(--primary);margin-bottom:4px}
+.modal-title-en{font-family:var(--font-en);font-size:1rem;color:var(--secondary);font-style:italic;margin-bottom:8px}
+.modal-meta{font-family:var(--font-ui);font-size:.85rem;color:var(--text-light)}
+.modal-body{padding:24px 40px 40px}
+
+/* Original poem block — 古籍排版 */
+.original-block{
+  background:var(--warm-cream);border-radius:2px;
+  padding:36px 32px;text-align:center;margin-bottom:24px;
+  position:relative;
+  /* 信笺横线纹理 */
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 33px,rgba(139,115,85,.08) 33px,rgba(139,115,85,.08) 34px)
+}
+/* 卷轴上轴头 */
+.original-block::before{
+  content:'';display:block;width:60px;height:8px;
+  background:linear-gradient(180deg,#c4a35a,#8b7355,#6b5b45);
+  border-radius:4px;margin:0 auto 24px;box-shadow:0 2px 8px rgba(139,115,85,.3)
+}
+/* 卷轴下轴头 + 印章 */
+.original-block::after{
+  content:'诂论';
+  display:block;margin:24px auto 0;
+  font-size:.7rem;color:#c0392b;font-weight:700;
+  border:2px solid rgba(192,57,43,.4);border-radius:4px;
+  padding:4px 10px;width:fit-content;
+  letter-spacing:2px;opacity:.7;
+  font-family:var(--font-display);
+  transform:rotate(-2deg)
+}
+.original-label{font-size:.75rem;letter-spacing:3px;color:var(--accent);margin-bottom:20px;font-family:var(--font-ui)}
+.original-text{font-size:1.2rem;line-height:2.6;color:var(--text-dark);white-space:pre-line;letter-spacing:1px}
+/* 竖排文字模式 — 通过类名切换 */
+.original-text.vertical{
+  writing-mode:vertical-rl;text-orientation:mixed;
+  max-height:420px;margin:0 auto;line-height:2.8;
+  padding-right:16px;border-right:1px solid rgba(139,115,85,.2)
+}
+
+/* Modal tabs */
+.modal-tabs{
+  display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px
+}
+.modal-tab{
+  padding:10px 20px;font-size:.85rem;font-weight:600;color:var(--text-light);
+  cursor:pointer;border:none;background:none;font-family:var(--font-ui);
+  border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s
+}
+.modal-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Translation — 信笺纸纹 */
+.translation-text{
+  font-family:var(--font-en);font-size:1rem;line-height:2;
+  color:var(--text-dark);white-space:pre-line;font-style:italic;
+  background:var(--cream);border-radius:2px;padding:28px 32px;margin-bottom:8px;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(180,180,200,.1) 31px,rgba(180,180,200,.1) 32px);
+  border-left:3px solid var(--gold)
+}
+.translator{text-align:right;font-size:.78rem;color:var(--text-light);margin-bottom:20px}
+
+/* Analysis */
+.analysis-text{font-size:.95rem;line-height:2;color:var(--text-light);white-space:pre-line}
+
+/* Features */
+.features-section{padding:80px 0;background:var(--warm-cream)}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.feature-card{background:#fff;padding:32px 24px;border-radius:var(--radius-lg);text-align:center;transition:all .3s}
+.feature-card:hover{box-shadow:var(--shadow)}
+.feature-card[data-magnetic]:hover{transform:none}
+.feature-icon{width:64px;height:64px;margin:0 auto 18px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 0 6px rgba(44,62,45,.06),0 4px 16px rgba(44,62,45,.15);transition:transform .3s}
+.feature-card:hover .feature-icon{transform:scale(1.08)}
+.feature-title{font-size:1.1rem;color:var(--primary);margin-bottom:8px}
+.feature-desc{font-size:.88rem;color:var(--text-light);line-height:1.6}
+
+/* Community Teaser */
+/* Subscribe */
+.subscribe-section{padding:80px 0;background:linear-gradient(180deg,var(--warm-cream),var(--cream))}
+.subscribe-card{text-align:center;padding:48px 32px;background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.subscribe-icon{font-size:3rem;margin-bottom:12px}
+.subscribe-title{font-size:1.5rem;color:var(--primary);margin-bottom:8px}
+.subscribe-desc{font-size:.9rem;color:var(--text-light);line-height:1.7;margin-bottom:24px}
+.subscribe-form{display:flex;gap:8px;max-width:420px;margin:0 auto}
+.subscribe-input{flex:1;padding:12px 16px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;font-family:var(--font-ui);outline:none;background:var(--cream);transition:border .2s}
+.subscribe-input:focus{border-color:var(--primary)}
+.subscribe-btn{padding:12px 28px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:var(--font-ui);white-space:nowrap;transition:all .25s}
+.subscribe-btn:hover{background:var(--secondary)}
+.subscribe-btn:disabled{opacity:.6;cursor:not-allowed}
+.subscribe-msg{font-size:.85rem;margin-top:12px;min-height:20px}
+body[data-theme="dark"] .subscribe-card{background:var(--warm-cream);border-color:rgba(255,255,255,.08)}
+body[data-theme="dark"] .subscribe-input{background:var(--cream);border-color:rgba(255,255,255,.1);color:#e0e0e0}
+@media(max-width:480px){.subscribe-form{flex-direction:column}.subscribe-btn{width:100%}}
+
+.comm-teaser-section{padding:80px 0;background:#fff}
+.comm-teaser-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:900px;margin:0 auto}
+.comm-teaser-card{background:linear-gradient(135deg,var(--cream),var(--warm-cream));padding:32px 24px;border-radius:var(--radius-lg);text-align:center;transition:all .35s;border:1px solid var(--border);cursor:default}
+.comm-teaser-card:hover{transform:translateY(-6px);box-shadow:0 12px 32px rgba(0,0,0,.1);border-color:var(--accent)}
+.comm-teaser-icon{font-size:2.8rem;margin-bottom:16px;transition:transform .3s}
+.comm-teaser-card:hover .comm-teaser-icon{transform:scale(1.15)}
+.comm-teaser-card h4{font-size:1.1rem;color:var(--primary);margin-bottom:8px}
+.comm-teaser-card p{font-size:.88rem;color:var(--text-light);line-height:1.6}
+
+/* About */
+.about-section{padding:calc(var(--nav-height) + 40px) 0 80px;background:#fff}
+.about-content{max-width:720px;margin:0 auto;padding:0 20px}
+.about-content h2{text-align:center;font-size:2rem;color:var(--primary);margin-bottom:40px}
+.about-content h3{font-size:1.2rem;color:var(--primary);margin:28px 0 12px}
+.about-content p{font-size:.95rem;color:var(--text-light);line-height:1.9;margin-bottom:16px}
+
+/* ================================================================
+   AI 赋诗 Generator
+   ================================================================ */
+.ai-section{
+  padding:calc(var(--nav-height) + 40px) 20px 80px;
+  background:var(--warm-cream);min-height:100vh
+}
+.ai-container{max-width:760px;margin:0 auto}
+.ai-header{text-align:center;margin-bottom:40px}
+.ai-title{font-size:2.4rem;color:var(--primary);margin-bottom:8px}
+.ai-subtitle{font-family:var(--font-en);font-size:1.1rem;color:var(--secondary);font-style:italic}
+
+/* Card */
+.ai-card{
+  background:#fff;border-radius:var(--radius-lg);padding:28px 32px;
+  margin-bottom:20px;box-shadow:var(--shadow);transition:box-shadow .3s
+}
+.ai-card:hover{box-shadow:var(--shadow-lg)}
+.ai-card-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ai-step{
+  width:30px;height:30px;border-radius:50%;background:var(--primary);
+  color:#fff;font-size:.8rem;font-weight:700;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0
+}
+.ai-card-title{font-size:1.15rem;font-weight:600;color:var(--primary)}
+.ai-card-desc{font-size:.85rem;color:var(--text-light);margin-bottom:16px;padding-left:40px}
+
+/* Imagery Tags */
+.ai-selected-tags{display:flex;flex-wrap:wrap;gap:8px;min-height:36px;margin-bottom:12px}
+.ai-no-selection{font-size:.85rem;color:var(--text-light);font-style:italic;padding:4px 0}
+.ai-selected-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:5px 10px 5px 14px;background:var(--primary);color:#fff;
+  border-radius:100px;font-size:.85rem;font-weight:500
+}
+.ai-tag-remove{
+  width:18px;height:18px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.25);color:#fff;font-size:12px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;line-height:1
+}
+.ai-tag-remove:hover{background:rgba(255,255,255,.45)}
+.ai-imagery-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ai-imagery-tag{
+  padding:6px 16px;border:1px solid var(--border);border-radius:100px;
+  font-size:.82rem;color:var(--secondary);cursor:pointer;transition:all .2s;
+  font-family:var(--font-ui);user-select:none;background:#fff
+}
+.ai-imagery-tag:hover{border-color:var(--primary);color:var(--primary)}
+.ai-imagery-tag.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ai-custom-input-wrap{margin-top:8px}
+.ai-custom-input{
+  width:100%;padding:10px 16px;border:1px dashed var(--border);border-radius:100px;
+  font-size:.85rem;color:var(--text-dark);outline:none;font-family:var(--font-ui);
+  transition:border .2s;background:var(--cream)
+}
+.ai-custom-input:focus{border-color:var(--primary);border-style:solid}
+
+/* Emotion Grid */
+.ai-emotion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-left:40px}
+.ai-emotion-chip{
+  position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;padding:14px 10px;border:1px solid var(--border);
+  border-radius:var(--radius);transition:all .25s;text-align:center;background:#fff
+}
+.ai-emotion-chip:hover{border-color:var(--accent);background:var(--warm-cream)}
+.ai-emotion-chip.checked{border-color:var(--accent);background:rgba(139,115,85,0.08);box-shadow:0 0 0 2px rgba(139,115,85,0.15)}
+.ai-emotion-chip input{position:absolute;opacity:0;pointer-events:none}
+.ai-emotion-label{font-size:.95rem;font-weight:600;color:var(--text-dark)}
+.ai-emotion-desc{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+/* Style Grid */
+.ai-style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-left:40px}
+.ai-style-chip{
+  position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;padding:14px 10px;border:1px solid var(--border);
+  border-radius:var(--radius);transition:all .25s;text-align:center;background:#fff
+}
+.ai-style-chip:hover{border-color:var(--primary);background:var(--cream)}
+.ai-style-chip.checked{border-color:var(--primary);background:rgba(44,62,45,0.06);box-shadow:0 0 0 2px rgba(44,62,45,0.12)}
+.ai-style-chip input{position:absolute;opacity:0;pointer-events:none}
+.ai-style-label{font-size:.95rem;font-weight:600;color:var(--text-dark)}
+.ai-style-hint{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+/* Generate Button */
+.ai-generate-wrap{text-align:center;margin:32px 0}
+.ai-generate-btn{
+  padding:16px 56px;font-size:1.15rem;font-weight:600;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;border:none;border-radius:100px;cursor:pointer;
+  font-family:var(--font-ui);
+  display:inline-flex;align-items:center;gap:10px;
+  transition:all .3s;box-shadow:0 4px 20px rgba(44,62,45,0.3)
+}
+.ai-generate-btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(44,62,45,0.4)}
+.ai-generate-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.ai-btn-icon{font-size:1.4rem}
+
+/* Loading */
+.ai-loading{text-align:center;padding:40px 0}
+.ai-loading-spinner{
+  width:48px;height:48px;border:4px solid var(--border);
+  border-top-color:var(--primary);border-radius:50%;
+  margin:0 auto 16px;animation:ai-spin 1s linear infinite
+}
+@keyframes ai-spin{to{transform:rotate(360deg)}}
+.ai-loading-text{font-size:1.1rem;color:var(--primary);font-weight:500}
+.ai-loading-sub{font-size:.85rem;color:var(--text-light);margin-top:4px}
+
+/* Result */
+.ai-result{
+  background:#fff;border-radius:var(--radius-lg);padding:32px;
+  box-shadow:var(--shadow-lg);margin-bottom:32px;
+  border-left:4px solid var(--primary);animation:ai-fadeIn .5s ease
+}
+@keyframes ai-fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ai-result-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.ai-result-badge{
+  display:inline-block;padding:4px 14px;background:rgba(44,62,45,0.08);
+  color:var(--primary);font-size:.75rem;letter-spacing:1px;
+  font-family:var(--font-ui);border-radius:4px
+}
+.ai-result-actions{display:flex;gap:8px}
+.ai-action-btn{
+  padding:7px 18px;font-size:.78rem;font-weight:500;
+  border:1px solid var(--border);background:#fff;border-radius:100px;
+  cursor:pointer;font-family:var(--font-ui);
+  transition:all .2s;color:var(--text-light)
+}
+.ai-action-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--cream)}
+.ai-result-title{font-size:1.8rem;color:var(--primary);text-align:center;margin-bottom:4px}
+.ai-result-title-en{
+  font-family:var(--font-en);font-size:.9rem;color:var(--secondary);
+  font-style:italic;text-align:center;margin-bottom:20px
+}
+.ai-result-poem{
+  background:var(--warm-cream);border-radius:var(--radius);padding:28px 32px;
+  font-size:1.15rem;line-height:2.4;color:var(--text-dark);text-align:center;
+  white-space:pre-line
+}
+
+/* Result Tabs (matching modal tabs) */
+.ai-result-tabs{
+  display:flex;gap:0;border-bottom:2px solid var(--border);margin:20px 0
+}
+.ai-result-tab{
+  padding:10px 20px;font-size:.85rem;font-weight:600;color:var(--text-light);
+  cursor:pointer;border:none;background:none;font-family:var(--font-ui);
+  border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s
+}
+.ai-result-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.ai-result-panel{animation:ai-fadeIn .35s ease}
+
+/* Translation Display (matching .translation-text from modal) */
+.ai-result-translation{
+  font-family:var(--font-en);font-size:1rem;line-height:2;
+  color:var(--text-dark);white-space:pre-line;font-style:italic;
+  background:var(--cream);border-radius:var(--radius);padding:28px 32px
+}
+.ai-result-translator-note{
+  text-align:right;font-size:.8rem;color:var(--accent);margin-top:12px;
+  font-family:var(--font-ui);font-style:normal
+}
+
+.ai-result-analysis{
+  background:var(--cream);border-radius:var(--radius);padding:20px 24px
+}
+.ai-result-analysis h4{font-size:.95rem;color:var(--primary);margin-bottom:8px}
+.ai-result-analysis p{font-size:.9rem;color:var(--text-light);line-height:1.8}
+
+/* API Settings */
+.ai-settings{margin-bottom:40px;background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+.ai-settings-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 24px;cursor:pointer;font-size:.95rem;font-weight:600;
+  color:var(--text-light);transition:color .2s;font-family:var(--font-ui)
+}
+.ai-settings-header:hover{color:var(--primary)}
+.ai-settings-arrow{font-size:.7rem}
+.ai-settings-body{padding:0 24px 24px;border-top:1px solid var(--border)}
+.ai-settings-info{
+  background:var(--cream);border-radius:var(--radius);padding:14px 18px;
+  margin:20px 0 16px;font-size:.82rem;color:var(--secondary);line-height:1.7
+}
+.ai-settings-info a{color:var(--accent);font-weight:500}
+.ai-field{margin-bottom:14px}
+.ai-label{display:block;font-size:.82rem;font-weight:600;color:var(--text-dark);margin-bottom:4px}
+.ai-input{
+  width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;
+  font-size:.85rem;color:var(--text-dark);outline:none;font-family:monospace;
+  transition:border .2s;background:var(--cream)
+}
+.ai-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(44,62,45,0.06)}
+.ai-save-btn{
+  padding:10px 28px;font-size:.85rem;font-weight:600;
+  background:var(--primary);color:#fff;border:none;border-radius:8px;
+  cursor:pointer;font-family:var(--font-ui);transition:all .2s
+}
+.ai-save-btn:hover{background:var(--secondary)}
+.ai-settings-note{font-size:.75rem;color:var(--text-light);margin-top:12px}
+.ai-key-warning{
+  padding:10px 24px;background:rgba(196,163,90,.12);color:var(--accent);
+  font-size:.82rem;font-weight:500;text-align:center;
+  border-top:1px solid rgba(196,163,90,.2)
+}
+
+/* Toast */
+.ai-toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text-dark);color:#fff;padding:12px 28px;border-radius:100px;
+  font-size:.88rem;font-family:var(--font-ui);
+  z-index:9999;opacity:0;transition:all .3s ease;pointer-events:none;
+  box-shadow:0 4px 20px rgba(0,0,0,.25)
+}
+.ai-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Poet Style Grid */
+.ai-poet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-left:40px}
+.ai-poet-chip{
+  position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;padding:16px 10px;border:2px solid var(--border);
+  border-radius:var(--radius);transition:all .25s;text-align:center;background:#fff
+}
+.ai-poet-chip:hover{border-color:var(--accent);background:var(--warm-cream);transform:translateY(-2px)}
+.ai-poet-chip.checked{border-color:var(--accent);background:rgba(196,163,90,0.1);box-shadow:0 0 0 3px rgba(196,163,90,0.15)}
+.ai-poet-chip input{position:absolute;opacity:0;pointer-events:none}
+.ai-poet-icon{font-size:1.6rem;margin-bottom:4px}
+.ai-poet-label{font-size:.95rem;font-weight:600;color:var(--text-dark)}
+.ai-poet-desc{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+/* Result param tags */
+.ai-result-params{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+.ai-result-param-tag{
+  display:inline-block;padding:3px 12px;background:rgba(44,62,45,0.06);
+  border-radius:100px;font-size:.75rem;color:var(--secondary);
+  font-family:var(--font-ui)
+}
+
+/* Animated poem lines */
+.ai-result-poem{display:flex;flex-direction:column;gap:2px;padding:32px;background:var(--warm-cream);border-radius:var(--radius);font-size:1.2rem;line-height:2.4;color:var(--text-dark);text-align:center;white-space:pre-line}
+.ai-poem-line{display:block;animation:poemLineIn .5s ease both}
+@keyframes poemLineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* History */
+.ai-history{margin-top:40px;background:#fff;border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow)}
+.ai-history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.ai-history-header h3{font-size:1.1rem;color:var(--primary);font-family:var(--font-ui);margin:0}
+.ai-history-clear-btn{
+  padding:6px 16px;border:1px solid var(--border);border-radius:100px;
+  background:transparent;font-size:.78rem;color:var(--text-light);
+  cursor:pointer;font-family:var(--font-ui);transition:all .2s
+}
+.ai-history-clear-btn:hover{border-color:#c0392b;color:#c0392b}
+.ai-history-empty{text-align:center;padding:24px;color:var(--text-light);font-size:.9rem;font-family:var(--font-ui)}
+.ai-history-list{display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto}
+.ai-history-item{
+  padding:14px 18px;border:1px solid var(--border);border-radius:var(--radius);
+  cursor:pointer;transition:all .2s;background:var(--cream)
+}
+.ai-history-item:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+.ai-history-item-header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ai-history-item-title{font-size:.95rem;font-weight:600;color:var(--primary)}
+.ai-history-poet{
+  display:inline-block;padding:1px 8px;background:rgba(196,163,90,0.15);
+  border-radius:100px;font-size:.7rem;color:var(--accent);font-family:var(--font-ui)
+}
+.ai-history-item-time{font-size:.72rem;color:var(--text-light);margin-left:auto;font-family:var(--font-ui)}
+.ai-history-item-preview{font-size:.82rem;color:var(--secondary);line-height:1.5;margin-bottom:6px}
+.ai-history-item-actions{display:flex;gap:8px}
+.ai-history-load-btn,.ai-history-del-btn{
+  padding:3px 12px;border:1px solid var(--border);border-radius:100px;
+  background:#fff;font-size:.72rem;cursor:pointer;font-family:var(--font-ui);
+  transition:all .2s
+}
+.ai-history-load-btn:hover{border-color:var(--primary);color:var(--primary)}
+.ai-history-del-btn:hover{border-color:#c0392b;color:#c0392b}
+
+/* Dark mode overrides for new elements */
+body[data-theme="dark"] .ai-poet-chip{background:var(--cream)}
+body[data-theme="dark"] .ai-poet-chip:hover{background:var(--warm-cream)}
+body[data-theme="dark"] .ai-result-param-tag{background:rgba(107,158,117,0.15);color:var(--primary)}
+body[data-theme="dark"] .ai-history{background:var(--warm-cream)}
+body[data-theme="dark"] .ai-history-item{background:var(--cream);border-color:rgba(255,255,255,.08)}
+body[data-theme="dark"] .ai-history-item:hover{border-color:var(--primary)}
+body[data-theme="dark"] .ai-history-load-btn,.ai-history-del-btn{background:var(--cream);border-color:rgba(255,255,255,.1);color:var(--text-light)}
+
+/* AI Responsive */
+@media(max-width:768px){
+  .ai-emotion-grid{grid-template-columns:repeat(2,1fr);padding-left:0}
+  .ai-style-grid{grid-template-columns:repeat(2,1fr);padding-left:0}
+  .ai-poet-grid{grid-template-columns:repeat(2,1fr);padding-left:0}
+  .ai-card{padding:20px}
+  .ai-title{font-size:1.8rem}
+  .ai-result-poem{font-size:1rem;padding:20px}
+  .ai-history-list{max-height:300px}
+}
+@media(max-width:480px){
+  .ai-emotion-grid{grid-template-columns:1fr 1fr}
+  .ai-style-grid{grid-template-columns:1fr 1fr}
+  .ai-poet-grid{grid-template-columns:1fr 1fr}
+  .ai-generate-btn{padding:14px 36px;font-size:1rem}
+  .ai-result-params{gap:4px}
+  .ai-result-param-tag{font-size:.68rem;padding:2px 8px}
+  .ai-history-item-header{flex-wrap:wrap;gap:4px}
+}
+
+/* ================================================================
+   诗词源流 History Page
+   ================================================================ */
+.history-section{
+  padding:calc(var(--nav-height) + 40px) 20px 80px;
+  background:var(--cream);min-height:100vh
+}
+.history-container{max-width:1000px;margin:0 auto}
+
+/* Header */
+.history-header{text-align:center;margin-bottom:32px}
+.history-title{font-size:2.4rem;color:var(--primary);margin-bottom:8px}
+.history-subtitle{font-family:var(--font-en);font-size:1.05rem;color:var(--secondary);font-style:italic}
+
+/* Tabs */
+.history-tabs{display:flex;gap:12px;justify-content:center;margin-bottom:24px}
+.history-tab{
+  padding:12px 28px;border:2px solid var(--border);border-radius:100px;
+  background:#fff;font-size:.95rem;font-weight:600;color:var(--text-light);
+  cursor:pointer;transition:all .25s;font-family:var(--font-ui);
+  display:flex;align-items:center;gap:8px
+}
+.history-tab:hover{border-color:var(--primary);color:var(--primary)}
+.history-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.history-tab-en{font-size:.72rem;font-weight:400;opacity:.7;font-family:var(--font-en)}
+
+/* Dynasty Selector Buttons */
+.ht-dynasty-btn{
+  box-shadow:0 2px 8px rgba(0,0,0,.15);opacity:.7
+}
+.ht-dynasty-btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ht-dynasty-btn.active{opacity:1;transform:scale(1.08);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+
+/* 3D Canvas */
+.history-3d-wrap{
+  position:relative;width:100%;height:420px;
+  background:linear-gradient(180deg,var(--warm-cream) 0%,#e8e0d0 100%);
+  border-radius:var(--radius-lg);overflow:hidden;
+  margin-bottom:32px;box-shadow:var(--shadow-lg)
+}
+.history-3d-hint{
+  position:absolute;bottom:12px;right:16px;z-index:2;
+  font-size:.72rem;color:var(--text-light);pointer-events:none;
+  font-family:var(--font-ui);opacity:.6
+}
+
+/* Section Titles */
+.history-section-title{
+  font-size:1.5rem;color:var(--primary);margin-bottom:28px;
+  text-align:center;padding-bottom:16px;border-bottom:2px solid var(--border)
+}
+
+/* ===== Timeline Cards ===== */
+.ht-cards-grid{
+  display:grid;grid-template-columns:1fr;gap:0;
+  position:relative;padding-left:40px
+}
+.ht-cards-grid::before{
+  content:'';position:absolute;left:17px;top:0;bottom:0;
+  width:2px;background:linear-gradient(180deg,
+    #8B4513 0%,#B8860B 11%,#6B8E23 22%,#556B2F 33%,
+    var(--gold) 44%,#2E8B57 55%,#4682B4 66%,#708090 77%,#CD853F 88%,transparent 100%)
+}
+.ht-card{
+  position:relative;display:grid;grid-template-columns:auto 1fr;gap:20px;
+  padding:18px 0;transition:all .3s
+}
+.ht-card:last-child{padding-bottom:0}
+.ht-card-dot{
+  width:14px;height:14px;border-radius:50%;position:relative;z-index:1;
+  margin-top:6px;box-shadow:0 0 8px currentColor;
+  flex-shrink:0
+}
+.ht-card-content{
+  background:#fff;border-radius:var(--radius);padding:20px 24px;
+  box-shadow:var(--shadow);transition:all .3s
+}
+.ht-card:hover .ht-card-content{box-shadow:var(--shadow-lg);transform:translateX(4px)}
+.ht-card-era{font-size:1.25rem;font-weight:700;color:var(--primary);margin-bottom:2px}
+.ht-card-period{font-size:.72rem;color:var(--text-light);font-weight:400;margin-left:8px;font-family:var(--font-en)}
+.ht-card-works{font-size:.85rem;color:var(--secondary);margin-bottom:2px}
+.ht-card-poets{font-size:.85rem;color:var(--accent);margin-bottom:8px}
+.ht-card-desc{font-size:.88rem;color:var(--text-light);line-height:1.7;margin-bottom:8px}
+.ht-card-features{font-size:.78rem;color:var(--accent);line-height:1.5;margin-bottom:12px;font-family:var(--font-ui)}
+.ht-card-expand{font-size:.75rem;color:var(--primary);font-weight:600;font-family:var(--font-ui);opacity:.7}
+.ht-card:hover .ht-card-expand{opacity:1}
+
+/* ===== Spatial Cards ===== */
+.hs-cards-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:20px
+}
+.hs-card{
+  background:#fff;border-radius:var(--radius-lg);padding:24px;
+  box-shadow:var(--shadow);transition:all .3s;
+  display:flex;gap:16px;align-items:flex-start
+}
+.hs-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.hs-card-clickable{cursor:pointer}
+.hs-card-clickable:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);border-left:4px solid var(--primary);padding-left:20px}
+.hs-card-marker{
+  width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:6px;
+  box-shadow:0 0 12px currentColor
+}
+.hs-card-content{flex:1}
+.hs-card-region{font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:2px}
+.hs-card-region-en{font-size:.72rem;color:var(--text-light);font-weight:400;margin-left:8px;font-family:var(--font-en)}
+.hs-card-poets{font-size:.85rem;color:var(--accent);margin-bottom:8px}
+.hs-card-desc{font-size:.88rem;color:var(--text-light);line-height:1.7}
+
+/* ===== History Detail Modal ===== */
+.ht-detail-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:3000;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:20px;overflow-y:auto;
+  animation:htFadeIn .25s ease
+}
+@keyframes htFadeIn{from{opacity:0}to{opacity:1}}
+.ht-detail-modal{
+  background:#fff;border-radius:var(--radius-lg);max-width:820px;width:100%;
+  margin:20px 0;position:relative;box-shadow:0 16px 60px rgba(0,0,0,.3);
+  animation:htSlideUp .35s ease;overflow:hidden
+}
+@keyframes htSlideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.ht-detail-close{
+  position:fixed;top:16px;right:24px;width:40px;height:40px;
+  background:rgba(255,255,255,.95);border:none;border-radius:50%;
+  font-size:28px;cursor:pointer;z-index:3001;display:flex;
+  align-items:center;justify-content:center;color:var(--text-dark);
+  transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.2)
+}
+.ht-detail-close:hover{background:#fff;transform:scale(1.1)}
+.ht-detail-hero{padding:36px 40px 28px;margin:0}
+.ht-detail-era{font-size:2.6rem;font-weight:800;color:var(--primary);margin-bottom:2px}
+.ht-detail-period{font-family:var(--font-en);font-size:1.05rem;color:var(--secondary);font-style:italic;margin-bottom:16px}
+.ht-detail-tags{display:flex;gap:12px;flex-wrap:wrap}
+.ht-detail-tag{
+  display:inline-block;padding:5px 14px;background:var(--warm-cream);
+  border-radius:100px;font-size:.8rem;color:var(--secondary);font-family:var(--font-ui)
+}
+.ht-detail-body{padding:8px 40px 40px}
+.ht-detail-section{margin-bottom:28px}
+.ht-detail-section-title{font-size:1.15rem;font-weight:700;color:var(--primary);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border)}
+.ht-detail-p{font-size:.9rem;color:var(--text-light);line-height:1.9}
+.ht-detail-poems{
+  background:var(--warm-cream);border-radius:var(--radius);padding:24px 28px;
+  font-size:.92rem;line-height:2.2;color:var(--text-dark);white-space:pre-line
+}
+.ht-detail-map-btn{
+  display:block;width:100%;padding:14px;margin-top:24px;
+  font-size:1rem;font-weight:600;font-family:var(--font-ui);
+  border:2px solid var(--primary);background:var(--primary);color:#fff;
+  border-radius:12px;cursor:pointer;transition:all .25s
+}
+.ht-detail-map-btn:hover{background:var(--secondary);border-color:var(--secondary);transform:translateY(-1px);box-shadow:0 4px 16px rgba(44,62,45,.25)}
+
+/* History Responsive */
+@media(max-width:768px){
+  .hs-cards-grid{grid-template-columns:1fr}
+  .history-3d-wrap{height:320px}
+  .ht-cards-grid{padding-left:30px}
+  .history-title{font-size:1.8rem}
+  .history-tab{padding:10px 20px;font-size:.85rem}
+}
+@media(max-width:480px){
+  .history-3d-wrap{height:260px}
+  .ht-cards-grid{padding-left:20px}
+  .ht-card-content{padding:14px 16px}
+  .hs-card{padding:16px}
+  .history-tab{padding:8px 16px;font-size:.8rem}
+  .history-tab-en{display:none}
+  .ht-detail-modal{border-radius:0;margin:0}
+  .ht-detail-hero,.ht-detail-body{padding-left:20px;padding-right:20px}
+  .ht-detail-era{font-size:1.8rem}
+  .ht-detail-close{top:8px;right:12px;width:32px;height:32px;font-size:22px}
+  .ht-detail-poems{font-size:.82rem;padding:16px}
+}
+
+/* ================================================================
+   诗词社区 Community
+   ================================================================ */
+.comm-section{padding:calc(var(--nav-height) + 40px) 20px 80px;background:var(--warm-cream);min-height:100vh}
+.comm-container{max-width:800px;margin:0 auto}
+.comm-header{text-align:center;margin-bottom:32px}
+.comm-title{font-size:2.4rem;color:var(--primary);margin-bottom:8px}
+.comm-subtitle{font-family:var(--font-en);font-size:1.1rem;color:var(--secondary);font-style:italic}
+
+/* User Bar */
+.comm-user-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-radius:var(--radius);margin-bottom:16px;box-shadow:var(--shadow);flex-wrap:wrap}
+.comm-user-info{font-weight:600;color:var(--primary)}
+.comm-user-hint{font-size:.82rem;color:var(--text-light);font-family:var(--font-ui)}
+
+/* Buttons */
+.comm-btn{padding:10px 24px;border:1px solid var(--border);border-radius:100px;background:#fff;color:var(--text-dark);cursor:pointer;font-size:.85rem;font-family:var(--font-ui);transition:all .2s;font-weight:500}
+.comm-btn:hover{border-color:var(--primary);color:var(--primary)}
+.comm-btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.comm-btn-primary:hover{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.comm-btn-sm{padding:6px 16px;font-size:.78rem}
+.comm-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Post Card */
+.comm-post-card{background:#fff;border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.comm-post-title{font-size:1.1rem;color:var(--primary);margin-bottom:12px}
+.comm-input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:.88rem;font-family:var(--font-display);outline:none;transition:border .2s;margin-bottom:10px;background:var(--cream)}
+.comm-input:focus{border-color:var(--primary)}
+.comm-textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;font-family:var(--font-display);line-height:1.8;outline:none;resize:vertical;min-height:100px;transition:border .2s;margin-bottom:10px;background:var(--cream)}
+.comm-textarea:focus{border-color:var(--primary)}
+.comm-select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.82rem;font-family:var(--font-ui);outline:none;background:#fff;cursor:pointer}
+.comm-post-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.comm-post-msg{font-size:.82rem;color:var(--accent);margin-top:8px;min-height:20px}
+
+/* Sort Bar */
+.comm-sort-bar{display:flex;gap:8px;margin-bottom:16px}
+.comm-sort-btn{padding:8px 20px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.82rem;font-family:var(--font-ui);transition:all .2s;color:var(--text-light)}
+.comm-sort-btn:hover{border-color:var(--primary);color:var(--primary)}
+.comm-sort-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Poem List */
+.comm-poem-list{display:flex;flex-direction:column;gap:12px}
+.comm-loading,.comm-empty{text-align:center;padding:40px 0;color:var(--text-light);font-size:.9rem;line-height:2;font-family:var(--font-ui)}
+
+/* Poem Card */
+.comm-poem-card{display:flex;gap:0;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:all .25s}
+.comm-poem-card:hover{box-shadow:var(--shadow-lg)}
+.comm-poem-votes{display:flex;flex-direction:column;align-items:center;gap:0;padding:12px 8px;background:var(--cream);min-width:48px;user-select:none}
+.comm-vote-btn{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--text-light);padding:4px 8px;border-radius:4px;transition:all .15s;line-height:1}
+.comm-vote-btn:hover{color:var(--primary);background:rgba(44,62,45,.08)}
+.comm-vote-btn.voted{color:var(--primary);font-weight:700}
+.comm-vote-score{font-size:1.1rem;font-weight:700;color:var(--text-dark)}
+.comm-vote-score-lg{font-size:1.5rem;margin:0 8px}
+.comm-poem-body{flex:1;padding:16px 20px;min-width:0}
+.comm-poem-title-sm{font-size:1.1rem;color:var(--primary);margin-bottom:6px;cursor:pointer}
+.comm-poem-content-sm{font-size:.88rem;color:var(--text-dark);line-height:1.8;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.comm-poem-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--text-light);font-family:var(--font-ui)}
+.comm-poem-time{opacity:.7}
+.comm-detail-btn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.75rem;font-family:var(--font-ui);padding:0;font-weight:500}
+.comm-detail-btn:hover{text-decoration:underline}
+
+/* Detail Modal */
+.comm-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3000;display:flex;justify-content:center;align-items:flex-start;padding:20px;overflow-y:auto}
+.comm-detail-modal{background:#fff;border-radius:var(--radius-lg);max-width:700px;width:100%;margin:20px 0;position:relative;box-shadow:0 16px 60px rgba(0,0,0,.3);animation:htSlideUp .35s ease;max-height:90vh;overflow-y:auto}
+.comm-detail-close{position:fixed;top:16px;right:24px;width:40px;height:40px;background:rgba(255,255,255,.95);border:none;border-radius:50%;font-size:28px;cursor:pointer;z-index:3001;display:flex;align-items:center;justify-content:center;color:var(--text-dark);box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.comm-detail-loading{text-align:center;padding:40px;color:var(--text-light)}
+.comm-detail-header{padding:28px 32px 0;text-align:center}
+.comm-detail-title{font-size:1.8rem;color:var(--primary);margin-bottom:6px}
+.comm-detail-author{font-size:.85rem;color:var(--text-light);font-family:var(--font-ui)}
+.comm-detail-body{padding:20px 32px 32px}
+.comm-detail-poem{background:var(--warm-cream);border-radius:var(--radius);padding:28px;font-size:1.05rem;line-height:2.2;color:var(--text-dark);text-align:center;white-space:pre-line;margin-bottom:20px}
+.comm-detail-actions{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:24px;padding:12px;background:var(--cream);border-radius:var(--radius)}
+
+/* Comments */
+.comm-comments-section{margin-top:8px}
+.comm-comments-section h4{font-size:1rem;color:var(--primary);margin-bottom:12px}
+.comm-comments-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.comm-comment{background:var(--cream);border-radius:var(--radius);padding:12px 16px}
+.comm-comment-user{font-weight:600;color:var(--primary);font-size:.85rem;margin-right:8px}
+.comm-comment-time{font-size:.72rem;color:var(--text-light)}
+.comm-comment-text{font-size:.88rem;color:var(--text-dark);line-height:1.6;margin-top:4px}
+.comm-comment-form{display:flex;gap:8px}
+.comm-comment-form .comm-input{margin-bottom:0;flex:1}
+.comm-no-comments{color:var(--text-light);font-size:.85rem;text-align:center;padding:16px}
+.comm-login-to-comment{font-size:.85rem;color:var(--text-light);text-align:center}
+.comm-login-to-comment a{color:var(--accent)}
+
+/* Login Modal */
+.comm-login-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3000;display:flex;justify-content:center;align-items:center;padding:20px}
+.comm-login-modal{background:#fff;border-radius:var(--radius-lg);max-width:400px;width:100%;padding:32px;position:relative;box-shadow:0 16px 60px rgba(0,0,0,.3);animation:htSlideUp .35s ease}
+.comm-login-title{font-size:1.3rem;color:var(--primary);text-align:center;margin-bottom:4px}
+.comm-login-sub{font-size:.82rem;color:var(--text-light);text-align:center;margin-bottom:20px}
+.comm-login-btns{display:flex;gap:8px;margin-top:8px}
+.comm-login-btns .comm-btn{flex:1;text-align:center}
+.comm-login-msg{font-size:.82rem;color:#B22222;text-align:center;min-height:20px;margin-top:10px}
+
+/* Toast */
+.comm-toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text-dark);color:#fff;padding:12px 28px;border-radius:100px;font-size:.88rem;font-family:var(--font-ui);z-index:9999;opacity:0;transition:all .3s ease;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.comm-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media(max-width:640px){
+  .comm-poem-card{flex-direction:column}
+  .comm-poem-votes{flex-direction:row;gap:8px;padding:8px 16px}
+  .comm-detail-modal,.comm-login-modal{margin:0;border-radius:0}
+  .comm-detail-header,.comm-detail-body{padding-left:16px;padding-right:16px}
+  .comm-detail-poem{font-size:.9rem;padding:16px}
+  .comm-post-row{flex-direction:column;align-items:stretch}
+}
+
+/* Footer — 艺术化过渡 */
+.footer{
+  background:linear-gradient(180deg,var(--cream) 0%,var(--warm-cream) 8%,var(--primary) 25%,var(--text-dark) 35%,var(--text-dark) 100%);
+  color:rgba(255,255,255,.7);padding:80px 0 24px;text-align:center;position:relative
+}
+/* 页脚顶部云纹装饰带 */
+.footer::before{
+  content:'';display:block;width:100%;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(196,163,90,.5) 20%,var(--gold) 50%,rgba(196,163,90,.5) 80%,transparent);
+  position:absolute;top:40px;left:0
+}
+.footer-brand{font-size:1.3rem;color:#fff;margin-bottom:8px}
+.footer-links{display:flex;gap:24px;justify-content:center;list-style:none;margin-bottom:16px;flex-wrap:wrap}
+.footer-links a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.85rem;transition:color .2s}
+.footer-links a:hover{color:#fff}
+.footer-copy{font-size:.78rem;color:rgba(255,255,255,.4)}
+.footer-legal{margin-top:8px;font-size:.75rem;color:rgba(255,255,255,.35)}
+.footer-legal a{color:rgba(255,255,255,.45);text-decoration:none;transition:color .2s}
+.footer-legal a:hover{color:rgba(255,255,255,.7)}
+.footer-icp{margin-top:4px;font-size:.72rem}
+.footer-icp a{color:rgba(255,255,255,.3);text-decoration:none;transition:color .2s}
+.footer-icp a:hover{color:rgba(255,255,255,.5)}
+
+/* Responsive */
+@media(max-width:900px){
+  .poet-card{grid-template-columns:1fr;gap:24px}
+  .poet-info-sticky{position:static}
+  .features-grid{grid-template-columns:1fr}
+  .comm-teaser-grid{grid-template-columns:1fr}
+  .poems-grid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .nav-search{display:none}
+}
+@media(max-width:640px){
+  .container{padding:0 20px}
+  .nav-links{gap:16px}
+  .nav-links a{font-size:.78rem}
+  .modal-header,.modal-body{padding-left:20px;padding-right:20px}
+  .modal-title{font-size:1.4rem}
+}
+
+/* ================================================================
+   诗云星图 Poet Network Constellation
+   ================================================================ */
+.pn-section{padding:calc(var(--nav-height) + 16px) 8px 40px;background:#0a0f18;min-height:100vh}
+.pn-header{text-align:center;margin-bottom:16px}
+.pn-title{font-size:2.4rem;color:#e8e8f0;margin-bottom:4px;text-shadow:0 0 20px rgba(180,200,255,.3)}
+.pn-subtitle{font-family:var(--font-en);font-size:1rem;color:rgba(200,210,230,.6);font-style:italic}
+
+/* 搜索 */
+.pn-search-wrap{display:flex;justify-content:center;margin-bottom:12px;position:relative;max-width:360px;margin-left:auto;margin-right:auto}
+.pn-search-input{width:100%;padding:9px 40px 9px 16px;border-radius:100px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:.85rem;font-family:var(--font-ui);outline:none;transition:all .2s}
+.pn-search-input::placeholder{color:rgba(255,255,255,.3)}
+.pn-search-input:focus{border-color:rgba(180,200,255,.5);box-shadow:0 0 16px rgba(100,150,255,.1)}
+.pn-search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);cursor:pointer;font-size:14px;transition:all .2s}
+.pn-search-clear:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* 朝代 Tabs */
+.pn-dynasty-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.pn-dynasty-tab{
+  padding:10px 22px;border-radius:100px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.04);color:rgba(255,255,255,.6);cursor:pointer;
+  font-size:.85rem;font-family:var(--font-ui);font-weight:500;
+  transition:all .25s;display:flex;align-items:center;gap:6px
+}
+.pn-dynasty-tab:hover{border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.85);background:rgba(255,255,255,.08)}
+.pn-dynasty-tab.active{border-color:rgba(180,200,255,.6);color:#fff;background:rgba(180,200,255,.15);box-shadow:0 0 20px rgba(100,150,255,.15)}
+.pn-tab-count{font-size:.65rem;opacity:.5;font-weight:400;margin-left:2px}
+
+/* 图例 */
+.pn-legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 20px;background:rgba(255,255,255,.04);border-radius:100px;max-width:600px;margin-left:auto;margin-right:auto}
+.pn-legend-item{display:flex;align-items:center;gap:5px;font-size:.75rem;color:rgba(255,255,255,.6);font-family:var(--font-ui)}
+.pn-legend-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 6px currentColor}
+
+/* Canvas */
+.pn-canvas-wrap{position:relative;max-width:1400px;margin:0 auto;border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);background:#0a1628}
+#pn-canvas{display:block;cursor:grab}
+
+/* 信息面板 */
+.pn-info-panel{position:absolute;top:16px;right:16px;width:290px;max-height:calc(100% - 32px);overflow-y:auto;background:rgba(12,22,38,.95);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:20px;backdrop-filter:blur(12px);color:rgba(255,255,255,.85);font-family:var(--font-ui);animation:pnFadeIn .35s cubic-bezier(.16,1,.3,1);box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}
+@keyframes pnFadeIn{from{opacity:0;transform:translateX(16px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+.pn-info-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pn-info-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 16px currentColor,0 0 4px currentColor}
+.pn-info-name{font-size:1.25rem;font-weight:700;color:#fff;font-family:var(--font-display);letter-spacing:1px}
+.pn-info-meta{font-size:.72rem;color:rgba(255,255,255,.4);margin-bottom:6px}
+.pn-info-quote{font-family:var(--font-display);font-size:.88rem;color:rgba(220,200,150,.92);line-height:1.8;padding:12px 16px;margin:10px 0 14px;background:rgba(255,240,200,.04);border-left:3px solid rgba(200,170,100,.25);border-radius:0 8px 8px 0;font-style:italic;letter-spacing:.5px}
+.pn-info-title{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.06);letter-spacing:1px}
+.pn-conn-item{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.pn-conn-item:last-child{border-bottom:none}
+.pn-conn-label{display:block;font-size:.78rem;font-weight:600;color:rgba(180,200,255,.82);margin-bottom:3px}
+.pn-conn-name{font-size:.72rem;color:rgba(255,255,255,.45)}
+.pn-conn-desc{display:block;font-size:.7rem;color:rgba(255,255,255,.3);margin-top:3px;line-height:1.5}
+.pn-no-conn{font-size:.78rem;color:rgba(255,255,255,.25);text-align:center;padding:16px 0;font-style:italic}
+
+/* 控制面板 */
+.pn-ctrl-panel{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;max-width:900px;margin:12px auto 0;padding:14px 20px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+.pn-ctrl-item{display:flex;align-items:center;gap:8px}
+.pn-ctrl-label{font-size:.75rem;color:rgba(255,255,255,.5);white-space:nowrap;font-family:var(--font-ui);min-width:50px}
+.pn-ctrl-slider{-webkit-appearance:none;appearance:none;width:80px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer}
+.pn-ctrl-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:rgba(180,200,255,.8);cursor:pointer;box-shadow:0 0 8px rgba(100,150,255,.4)}
+.pn-ctrl-val{font-size:.7rem;color:rgba(255,255,255,.35);min-width:24px;text-align:center;font-family:monospace}
+.pn-ctrl-row{display:flex;gap:4px}
+.pn-ctrl-btn{padding:4px 12px;border-radius:100px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.5);cursor:pointer;font-size:.7rem;font-family:var(--font-ui);transition:all .2s}
+.pn-ctrl-btn:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.8)}
+.pn-ctrl-btn.active{border-color:rgba(180,200,255,.5);background:rgba(180,200,255,.12);color:#fff}
+
+/* 控制按钮 */
+.pn-actions{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.pn-action-btn{padding:8px 22px;border-radius:100px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);cursor:pointer;font-size:.82rem;font-family:var(--font-ui);transition:all .2s;backdrop-filter:blur(4px)}
+.pn-action-btn:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
+
+/* 响应式 */
+@media(max-width:768px){
+  .pn-title{font-size:1.8rem}
+  .pn-info-panel{right:8px;top:8px;width:240px;max-height:60%;padding:12px}
+}
+@media(max-width:480px){
+  .pn-title{font-size:1.5rem}
+  .pn-legend{gap:8px;padding:8px 14px}
+  .pn-legend-item{font-size:.68rem}
+  .pn-info-panel{left:8px;right:8px;width:auto;max-height:45%}
+}
+
+/* ================================================================
+   诗人行迹 Poet Journey Map
+   ================================================================ */
+.poetmap-section{padding:calc(var(--nav-height) + 20px) 16px 60px;background:var(--cream);min-height:100vh}
+.pm-header{text-align:center;margin-bottom:20px}
+.pm-title{font-size:2.4rem;color:var(--primary);margin-bottom:4px}
+.pm-subtitle{font-family:var(--font-en);font-size:1.05rem;color:var(--secondary);font-style:italic}
+
+/* Poet Selector */
+.pm-poet-selector{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;max-width:900px;margin-left:auto;margin-right:auto}
+.pm-poet-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 20px;border:2px solid var(--border);border-radius:100px;
+  background:#fff;cursor:pointer;transition:all .25s;
+  font-family:var(--font-ui)
+}
+.pm-poet-btn:hover{border-color:var(--poet-color);transform:translateY(-1px)}
+.pm-poet-btn.active{
+  background:var(--poet-color);border-color:var(--poet-color);color:#fff;
+  box-shadow:0 4px 16px rgba(0,0,0,.2);transform:scale(1.05)
+}
+.pm-poet-icon{font-size:1.2rem}
+.pm-poet-name{font-weight:600;font-size:.9rem}
+.pm-poet-years{font-size:.72rem;opacity:.7}
+
+/* Map Container */
+.pm-map-wrap{max-width:1200px;margin:0 auto;display:flex;gap:16px;align-items:flex-start}
+.pm-map-container{
+  flex:1;min-height:500px;height:500px;border-radius:var(--radius-lg);
+  overflow:hidden;box-shadow:var(--shadow-lg);background:#d5d0c5;
+  z-index:1;position:relative
+}
+/* Leaflet 内部容器强制高度 */
+.pm-map-container .leaflet-container{width:100%!important;height:100%!important;background:#d5d0c5}
+
+/* Controls Sidebar */
+.pm-controls{
+  width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;
+  max-height:500px;overflow-y:auto
+}
+
+/* Toggle Groups */
+.pm-toggle-group{display:flex;gap:0;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.pm-toggle-btn{
+  flex:1;padding:8px 12px;border:none;background:#fff;cursor:pointer;
+  font-size:.78rem;font-weight:500;font-family:var(--font-ui);
+  transition:all .2s;color:var(--text-light)
+}
+.pm-toggle-btn:hover{background:var(--cream)}
+.pm-toggle-btn.active{background:var(--primary);color:#fff}
+
+/* Timeline */
+.pm-timeline-wrap{
+  background:#fff;border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow)
+}
+.pm-timeline-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pm-timeline-label{font-size:.82rem;font-weight:600;color:var(--primary);font-family:var(--font-ui)}
+.pm-timeline-year{
+  font-size:1.1rem;font-weight:700;color:var(--accent);font-family:var(--font-en)
+}
+.pm-timeline-actions{margin-left:auto;display:flex;gap:4px}
+.pm-timeline-btn{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--border);
+  background:#fff;cursor:pointer;font-size:12px;display:flex;
+  align-items:center;justify-content:center;transition:all .2s
+}
+.pm-timeline-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pm-timeline-slider{
+  width:100%;height:6px;-webkit-appearance:none;appearance:none;
+  background:var(--border);border-radius:3px;outline:none;cursor:pointer
+}
+.pm-timeline-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--primary);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)
+}
+.pm-timeline-range{
+  font-size:.7rem;color:var(--text-light);text-align:center;
+  margin-top:6px;font-family:var(--font-ui)
+}
+
+/* Event Card */
+.pm-event-card{
+  background:#fff;border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow);min-height:100px
+}
+.pm-event-placeholder{color:var(--text-light);text-align:center;padding:20px 0;font-size:.85rem}
+.pm-event-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.pm-event-year{
+  display:inline-block;padding:2px 10px;border-radius:12px;
+  color:#fff;font-size:.78rem;font-weight:600;font-family:var(--font-ui)
+}
+.pm-event-place{font-size:.88rem;color:var(--primary);font-weight:600;font-family:var(--font-ui)}
+.pm-event-text{font-size:.85rem;color:var(--text-dark);line-height:1.7;margin-bottom:8px}
+.pm-event-desc{font-size:.82rem;color:var(--text-light);line-height:1.7;font-style:italic}
+.pm-event-poem{
+  background:var(--warm-cream);border-radius:8px;padding:12px 14px;
+  margin-top:10px;border-left:3px solid var(--accent)
+}
+.pm-event-poem-title{font-size:.82rem;font-weight:600;color:var(--primary);margin-bottom:4px}
+.pm-event-poem-excerpt{font-size:.78rem;color:var(--secondary);line-height:1.7}
+
+/* Marker & Popup */
+.pm-marker-icon{background:none!important;border:none!important}
+.pm-label-icon{background:none!important;border:none!important}
+.pm-popup .leaflet-popup-content-wrapper{
+  border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15)
+}
+.pm-popup .leaflet-popup-content{margin:12px 16px;font-size:.85rem}
+
+/* Map Responsive */
+@media(max-width:960px){
+  .pm-map-wrap{flex-direction:column}
+  .pm-map-container{height:400px}
+  .pm-controls{width:100%;max-height:none;flex-direction:row;flex-wrap:wrap}
+  .pm-controls > * {flex:1;min-width:140px}
+}
+@media(max-width:640px){
+  .pm-title{font-size:1.6rem}
+  .pm-poet-btn{padding:8px 14px;font-size:.8rem}
+  .pm-poet-years{display:none}
+  .pm-map-container{height:320px}
+  .pm-controls{flex-direction:column}
+  .pm-controls > * {flex:none;width:100%}
+}
+
+/* ================================================================
+   楹联 Couplet Generator
+   ================================================================ */
+.cpl-section{padding:calc(var(--nav-height) + 40px) 20px 80px;background:var(--warm-cream);min-height:100vh}
+.cpl-container{max-width:800px;margin:0 auto}
+.cpl-header{text-align:center;margin-bottom:40px}
+.cpl-title{font-size:2.4rem;color:var(--primary);margin-bottom:8px}
+.cpl-subtitle{font-family:var(--font-en);font-size:1.1rem;color:var(--secondary);font-style:italic}
+.cpl-header-desc{font-size:.9rem;color:var(--text-light);line-height:1.8;margin-top:12px;font-family:var(--font-ui)}
+
+/* Intro Section */
+.cpl-intro{max-width:800px;margin:0 auto 40px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.cpl-intro-cn,.cpl-intro-en{font-size:.88rem;line-height:1.95;color:var(--text-dark)}
+.cpl-intro-cn h3,.cpl-intro-en h3{font-size:1.1rem;color:var(--primary);margin-bottom:12px;font-family:var(--font-display);border-bottom:2px solid var(--warm-cream);padding-bottom:8px}
+.cpl-intro-cn p,.cpl-intro-en p{margin-bottom:12px;font-family:var(--font-ui)}
+.cpl-intro-en{font-family:var(--font-en);color:var(--secondary)}
+.cpl-intro-en h3{font-family:var(--font-en)}
+.cpl-intro-en p{font-family:var(--font-en)}
+/* Structure cards */
+.cpl-intro-structure{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.cpl-structure-item{background:#fff;padding:20px 16px;border-radius:var(--radius);text-align:center;box-shadow:var(--shadow);border-top:3px solid var(--primary)}
+.cpl-structure-icon{display:block;font-size:2rem;margin-bottom:8px}
+.cpl-structure-item strong{display:block;font-size:.85rem;color:var(--primary);margin-bottom:4px;font-family:var(--font-ui)}
+.cpl-structure-item p{font-size:.75rem;color:var(--text-light);line-height:1.5;margin:0;font-family:var(--font-ui)}
+
+/* Type Grid */
+.cpl-type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cpl-type-chip{
+  position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;padding:16px 8px;border:2px solid var(--border);
+  border-radius:var(--radius);transition:all .25s;text-align:center;background:#fff
+}
+.cpl-type-chip:hover{border-color:var(--accent);background:var(--warm-cream)}
+.cpl-type-chip.checked{border-color:var(--accent);background:rgba(196,163,90,0.1);box-shadow:0 0 0 3px rgba(196,163,90,0.12)}
+.cpl-type-chip input{position:absolute;opacity:0;pointer-events:none}
+.cpl-type-icon{font-size:1.8rem;margin-bottom:6px}
+.cpl-type-label{font-size:.95rem;font-weight:600;color:var(--text-dark)}
+.cpl-type-desc{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+/* Textarea */
+.cpl-textarea{
+  width:100%;padding:16px;border:2px solid var(--border);border-radius:var(--radius);
+  font-size:1.1rem;font-family:var(--font-display);line-height:2;
+  outline:none;resize:vertical;min-height:90px;
+  transition:border .3s;background:var(--cream);color:var(--text-dark)
+}
+.cpl-textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(44,62,45,0.06)}
+.cpl-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.cpl-examples-label{font-size:.8rem;color:var(--text-light);font-family:var(--font-ui)}
+.cpl-example-btn{
+  padding:6px 14px;border:1px dashed var(--border);border-radius:100px;
+  background:transparent;font-size:.82rem;color:var(--accent);
+  cursor:pointer;font-family:var(--font-ui);transition:all .2s
+}
+.cpl-example-btn:hover{border-color:var(--accent);border-style:solid;background:rgba(196,163,90,0.05)}
+
+/* Theme Grid */
+.cpl-theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cpl-theme-chip{
+  position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;padding:14px 10px;border:1px solid var(--border);
+  border-radius:var(--radius);transition:all .25s;text-align:center;background:#fff
+}
+.cpl-theme-chip:hover{border-color:var(--primary);background:var(--cream)}
+.cpl-theme-chip.checked{border-color:var(--primary);background:rgba(44,62,45,0.06);box-shadow:0 0 0 2px rgba(44,62,45,0.12)}
+.cpl-theme-chip input{position:absolute;opacity:0;pointer-events:none}
+.cpl-theme-label{font-size:.95rem;font-weight:600;color:var(--text-dark)}
+.cpl-theme-desc{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+/* Words Grid */
+.cpl-words-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cpl-words-chip{
+  position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;padding:14px 8px;border:1px solid var(--border);
+  border-radius:var(--radius);transition:all .25s;text-align:center;background:#fff
+}
+.cpl-words-chip:hover{border-color:var(--secondary);background:var(--cream)}
+.cpl-words-chip.checked{border-color:var(--secondary);background:rgba(74,93,74,0.06);box-shadow:0 0 0 2px rgba(74,93,74,0.12)}
+.cpl-words-chip input{position:absolute;opacity:0;pointer-events:none}
+.cpl-words-label{font-size:.95rem;font-weight:600;color:var(--text-dark)}
+.cpl-words-hint{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+/* Result Display */
+.cpl-result{
+  background:#fff;border-radius:var(--radius-lg);padding:32px;
+  box-shadow:var(--shadow-lg);margin-bottom:32px;
+  border-left:4px solid var(--primary);animation:ai-fadeIn .5s ease
+}
+.cpl-hengpi{
+  text-align:center;margin-bottom:24px;display:flex;
+  align-items:center;justify-content:center;gap:16px
+}
+.cpl-hengpi-label{
+  font-size:.7rem;letter-spacing:4px;color:var(--text-light);
+  font-family:var(--font-ui);border:1px solid var(--border);
+  padding:2px 8px;border-radius:4px
+}
+.cpl-hengpi-text{
+  font-size:2rem;font-weight:800;color:var(--primary);
+  font-family:var(--font-display);letter-spacing:8px
+}
+.cpl-couplet-box{
+  background:var(--warm-cream);border-radius:var(--radius);
+  padding:28px 32px;margin-bottom:20px;
+  border-left:4px solid #C41E3A;border-right:4px solid #C41E3A
+}
+.cpl-line{padding:12px 0;text-align:center;position:relative}
+.cpl-first-line{border-bottom:1px dashed var(--border)}
+.cpl-line-label{
+  display:block;font-size:.7rem;letter-spacing:2px;color:var(--text-light);
+  margin-bottom:8px;font-family:var(--font-ui)
+}
+.cpl-line-text{
+  font-size:1.4rem;line-height:2;color:var(--text-dark);
+  font-family:var(--font-display);letter-spacing:4px
+}
+.cpl-analysis{
+  background:var(--cream);border-radius:var(--radius);padding:16px 20px
+}
+.cpl-analysis h4{font-size:.95rem;color:var(--primary);margin-bottom:8px}
+.cpl-analysis p{font-size:.88rem;color:var(--text-light);line-height:1.8}
+
+/* Couplet Responsive */
+@media(max-width:768px){
+  .cpl-type-grid{grid-template-columns:repeat(2,1fr)}
+  .cpl-theme-grid{grid-template-columns:repeat(2,1fr)}
+  .cpl-words-grid{grid-template-columns:repeat(3,1fr)}
+  .cpl-title{font-size:1.8rem}
+  .cpl-line-text{font-size:1.15rem;letter-spacing:2px}
+  .cpl-hengpi-text{font-size:1.5rem;letter-spacing:4px}
+  .cpl-intro{grid-template-columns:1fr;gap:20px}
+  .cpl-intro-structure{grid-template-columns:repeat(2,1fr)}
+  .cpl-couplet-box{padding:20px}
+  .cpl-textarea{font-size:1rem}
+}
+@media(max-width:480px){
+  .cpl-type-grid{grid-template-columns:1fr 1fr}
+  .cpl-theme-grid{grid-template-columns:1fr 1fr}
+  .cpl-words-grid{grid-template-columns:1fr 1fr}
+  .cpl-line-text{font-size:1rem;letter-spacing:1px}
+  .cpl-intro-structure{grid-template-columns:1fr}
+}
+
+/* ================================================================
+   宣传视频 Video Showcase
+   ================================================================ */
+.videos-section{padding:80px 0;background:#fff}
+.videos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:32px}
+.video-card{
+  display:block;text-decoration:none;color:inherit;
+  background:var(--cream);border-radius:var(--radius-lg);
+  overflow:hidden;transition:all .3s;box-shadow:var(--shadow);
+  cursor:pointer
+}
+.video-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.video-thumb{
+  position:relative;width:100%;padding-top:56.25%;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden
+}
+.video-thumb-icon{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:4rem;opacity:.35;transition:all .3s
+}
+.video-card:hover .video-thumb-icon{opacity:.15;transform:translate(-50%,-50%) scale(1.2)}
+.video-play-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.4);opacity:0;transition:opacity .3s
+}
+.video-card:hover .video-play-overlay{opacity:1}
+.video-play-btn{
+  width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:var(--primary);margin-bottom:8px;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);transition:transform .2s
+}
+.video-card:hover .video-play-btn{transform:scale(1.1)}
+.video-play-text{
+  font-size:.85rem;color:#fff;font-family:var(--font-ui);
+  font-weight:500;letter-spacing:1px
+}
+.video-info{padding:20px 24px}
+.video-title{font-size:1.1rem;color:var(--primary);margin-bottom:6px;font-weight:600}
+.video-desc{font-size:.85rem;color:var(--text-light);line-height:1.6;font-family:var(--font-ui)}
+
+@media(max-width:900px){
+  .videos-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .videos-section{padding:40px 0}
+  .video-info{padding:14px 16px}
+  .video-title{font-size:1rem}
+  .video-desc{font-size:.8rem}
+  .video-thumb-icon{font-size:3rem}
+  .video-play-btn{width:48px;height:48px;font-size:18px}
+}
+
+/* ================================================================
+   暗色模式 Dark Mode（变量覆盖 — 仅此一段！）
+   ================================================================ */
+body[data-theme="dark"] {
+  --cream: var(--cream);
+  --warm-cream: var(--warm-cream);
+  --text-dark: #e0e0e0;
+  --text-light: #a0a0b0;
+  --primary: #6b9e75;
+  --secondary: #8a9e8a;
+  --border: var(--border);
+  --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+  background-color: var(--cream);
+  transition: background-color .3s, color .3s;
+}
+/* 特殊组件（不能用变量表达的） */
+body[data-theme="dark"] .nav{background:rgba(26,26,46,.95);border-bottom-color:rgba(255,255,255,.08)}
+body[data-theme="dark"] .nav-search-input{background:var(--warm-cream);border-color:rgba(255,255,255,.15);color:var(--text-dark)}
+body[data-theme="dark"] .nav-search-input:focus{border-color:var(--primary)}
+body[data-theme="dark"] .btn-outline:hover{color:var(--cream)}
+body[data-theme="dark"] .dynasty-filter{border-color:var(--gold);color:var(--accent)}
+body[data-theme="dark"] .dynasty-filter:hover{background:rgba(196,163,90,.12);border-color:var(--accent)}
+body[data-theme="dark"] .dynasty-filter.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+body[data-theme="dark"] .poet-filter{background:var(--warm-cream);border-color:rgba(255,255,255,.12);color:var(--text-light)}
+body[data-theme="dark"] .footer{background:linear-gradient(180deg,var(--cream) 0%,var(--warm-cream) 8%,var(--text-dark) 25%,var(--text-dark) 100%)}
+body[data-theme="dark"] .nav-hamburger span{background:var(--primary)}
+body[data-theme="dark"] .nav-mobile-overlay.active{background:rgba(0,0,0,.6)}
+body[data-theme="dark"] .nav-links.active{background:rgba(22,33,62,.98);box-shadow:-4px 0 24px rgba(0,0,0,.5)}
+body[data-theme="dark"] .theme-toggle-btn{border-color:rgba(255,255,255,.2);color:var(--text-light)}
+body[data-theme="dark"] .theme-toggle-btn:hover{background:rgba(255,255,255,.08);border-color:var(--primary)}
+body[data-theme="dark"] .nav-immersion-link{color:var(--accent)!important;border-color:var(--accent)}
+body[data-theme="dark"] .nav-immersion-link:hover{background:var(--accent);color:#fff!important}
+body[data-theme="dark"] .poem-mini{background:var(--cream);background-image:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(255,255,255,.015) 28px,rgba(255,255,255,.015) 29px)}
+body[data-theme="dark"] .poem-mini:hover{background:var(--warm-cream);border-color:var(--gold)}
+body[data-theme="dark"] .poem-mini::after{border-color:rgba(196,163,90,.4);color:var(--gold)}
+body[data-theme="dark"] .original-block{background:var(--cream);background-image:repeating-linear-gradient(0deg,transparent,transparent 33px,rgba(255,255,255,.03) 33px,rgba(255,255,255,.03) 34px)}
+body[data-theme="dark"] .original-block::before{box-shadow:0 2px 8px rgba(196,163,90,.2)}
+body[data-theme="dark"] .original-block::after{border-color:rgba(196,163,90,.5);color:var(--gold)}
+body[data-theme="dark"] .translation-text{background:var(--cream);background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(255,255,255,.03) 31px,rgba(255,255,255,.03) 32px)}
+body[data-theme="dark"] .scroll-divider::before{background:linear-gradient(90deg,transparent,rgba(196,163,90,.4) 20%,rgba(196,163,90,.4) 80%,transparent)}
+body[data-theme="dark"] .nav-search-clear{color:var(--text-light)}
+body[data-theme="dark"] .nav-search-icon{color:var(--text-light)}
+body[data-theme="dark"] .poet-timeline::before{background:linear-gradient(180deg,var(--primary),var(--accent) 50%,var(--gold) 100%)}
+
+/* ================================================================
+   返回顶部 Back to Top
+   ================================================================ */
+.back-to-top{
+  position:fixed;bottom:24px;right:24px;z-index:1500;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--primary);color:#fff;border:none;
+  font-size:20px;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(44,62,45,0.35);
+  transition:all .3s;opacity:0;transform:translateY(12px);
+  pointer-events:none
+}
+.back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.back-to-top:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(44,62,45,0.5);background:var(--secondary)}
+
+/* ================================================================
+   分享按钮 Share Buttons
+   ================================================================ */
+.share-btns{
+  display:flex;gap:10px;justify-content:center;margin-top:12px
+}
+.share-btn{
+  padding:6px 18px;border-radius:100px;border:1px solid var(--border);
+  background:#fff;color:var(--text-light);font-size:.8rem;
+  cursor:pointer;font-family:var(--font-ui);
+  transition:all .2s;display:inline-flex;align-items:center;gap:6px
+}
+.share-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--cream)}
+body[data-theme="dark"] .share-btn{background:var(--cream);color:var(--text-light);border-color:var(--border)}
+body[data-theme="dark"] .share-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+/* ================================================================
+   诗人生平时间线 Poet Timeline
+   ================================================================ */
+.poet-timeline{
+  margin-top:16px;padding-left:16px;border-left:2px solid var(--border);
+  position:relative
+}
+/* 时间线装饰线：毛笔笔触渐变 */
+.poet-timeline::before{
+  content:'';position:absolute;left:-2px;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--primary),var(--accent) 50%,var(--gold) 100%)
+}
+.poet-timeline-item{
+  position:relative;padding:6px 0 6px 16px;font-size:.8rem;color:var(--secondary);
+  font-family:var(--font-ui);line-height:1.6
+}
+/* 节点：印章红点 + 外光晕 */
+.poet-timeline-item::before{
+  content:'';position:absolute;left:-24px;top:11px;
+  width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#e74c3c,#c0392b);
+  box-shadow:0 0 6px rgba(192,57,43,.3)
+}
+.poet-timeline-item:first-child::before{background:radial-gradient(circle at 35% 35%,#2c3e2d,#1a2a1a)}
+.poet-timeline-item:last-child::before{background:radial-gradient(circle at 35% 35%,#8b7355,#6b5b45)}
+.poet-timeline-label{
+  font-weight:600;color:var(--primary);font-size:.72rem;
+  letter-spacing:.5px;margin-right:4px
+}
+
+/* ================================================================
+   TTS 朗读按钮
+   ================================================================ */
+.tts-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 12px;border-radius:100px;border:1px solid var(--border);
+  background:#fff;color:var(--text-light);font-size:.78rem;
+  cursor:pointer;font-family:var(--font-ui);
+  transition:all .2s;margin-left:8px;vertical-align:middle
+}
+.tts-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--cream)}
+.tts-btn.speaking{border-color:var(--accent);color:var(--accent);background:rgba(196,163,90,0.1)}
+body[data-theme="dark"] .tts-btn{background:var(--cream);border-color:var(--border)}
+body[data-theme="dark"] .tts-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+/* ================================================================
+   增强响应式 Enhanced Responsive
+   ================================================================ */
+@media(max-width:768px){
+  .nav-inner{padding:0 16px}
+  .nav-brand{font-size:1.2rem}
+  .nav-brand sup{font-size:.55rem}
+  /* Hamburger menu */
+  .nav-hamburger{display:flex}
+  .nav-links{
+    position:fixed;top:0;right:-280px;width:280px;height:100vh;
+    background:rgba(250,248,245,0.98);flex-direction:column;gap:0;
+    padding:calc(var(--nav-height) + 20px) 24px 20px;z-index:1000;
+    transition:right .3s ease;box-shadow:-4px 0 24px rgba(0,0,0,0.1);
+    overflow-y:auto
+  }
+  .nav-links.active{right:0}
+  .nav-links a{
+    display:block;padding:14px 0;font-size:.95rem;border-bottom:1px solid var(--border)
+  }
+  .nav-links a:last-child{border-bottom:none}
+  .nav-search{width:140px}
+  .nav-search-input{width:100%;font-size:.78rem}
+  .hero{padding:calc(var(--nav-height) + 40px) 16px 60px;min-height:50vh}
+  .hero-title{font-size:2rem}
+  .hero-desc{font-size:.9rem}
+  .container{padding:0 16px}
+  .section-title{font-size:1.6rem}
+  .poet-filters{gap:6px}
+  .poet-filter{padding:6px 14px;font-size:.75rem}
+  .poems-grid{grid-template-columns:1fr}
+  .features-grid{grid-template-columns:1fr}
+  .modal{max-width:100%;max-height:100vh;border-radius:0;margin:0}
+  .modal-header{padding:28px 20px 0}
+  .modal-body{padding:16px 20px 28px}
+  .modal-title{font-size:1.5rem}
+  .original-block{padding:20px}
+  .original-text{font-size:1rem;line-height:2}
+  .translation-text{padding:20px;font-size:.9rem}
+  .poet-card{grid-template-columns:1fr;gap:16px;padding:24px 0}
+  .poet-info-sticky{position:static}
+  .theme-toggle-btn{margin-left:6px;width:32px;height:32px;font-size:1rem}
+  .back-to-top{right:16px;bottom:16px;width:40px;height:40px}
+  .share-btns{flex-direction:column;align-items:center}
+}
+@media(max-width:480px){
+  .nav-inner{padding:0 12px}
+  .nav-brand{font-size:1rem}
+  .nav-brand sup{display:none}
+  .nav-links{width:260px;right:-260px}
+  .nav-links a{font-size:.88rem;padding:12px 0}
+  .nav-search{display:none}
+  .nav-hamburger{display:flex}
+  .hero{padding:calc(var(--nav-height) + 30px) 12px 40px;min-height:40vh}
+  .hero-title{font-size:1.6rem}
+  .hero-subtitle{font-size:.9rem}
+  .hero-desc{font-size:.82rem}
+  .hero-buttons{flex-direction:column;align-items:center}
+  .btn{padding:12px 28px;font-size:.85rem}
+  .section-title{font-size:1.3rem}
+  .poet-filter{padding:5px 10px;font-size:.7rem}
+  .poem-mini{padding:14px}
+  .poem-mini-title{font-size:.95rem}
+  .modal-header{padding:24px 16px 0}
+  .modal-body{padding:12px 16px 20px}
+  .modal-title{font-size:1.3rem}
+  .original-block{padding:16px}
+  .original-text{font-size:.9rem;line-height:1.8}
+  .translation-text{padding:16px;font-size:.85rem}
+  .footer{padding:60px 0 20px}
+  .footer-links{gap:12px}
+  .footer-links a{font-size:.75rem}
+  .poet-number{font-size:2.5rem}
+  .poet-name{font-size:1.4rem}
+}
+
+/* ================================================================
+   诗境 · 沉浸式体验
+   ================================================================ */
+.nav-immersion-link{
+  font-family:var(--font-display);font-size:.85rem;font-weight:600;
+  color:var(--accent)!important;text-decoration:none;
+  padding:4px 14px;border:1px solid var(--accent);border-radius:100px;
+  transition:all .25s;margin-right:12px;white-space:nowrap
+}
+.nav-immersion-link:hover{background:var(--accent);color:#fff!important}
+
+.imm-canvas-wrap{position:fixed;inset:0;z-index:500;background:#020208;overflow:hidden}
+#imm-canvas{display:block;width:100%;height:100%}
+
+.imm-ui{position:fixed;bottom:40px;left:0;right:0;z-index:510;display:flex;justify-content:space-between;align-items:center;padding:0 24px;pointer-events:none;transition:opacity .6s}
+.imm-nav-btn{pointer-events:auto;width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.4);color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.imm-nav-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;transform:scale(1.08)}
+.imm-autoplay{font-size:16px;width:42px;height:42px}
+.imm-prev{font-size:24px}.imm-next{font-size:24px}
+
+.imm-top-bar{position:fixed;top:0;left:0;right:0;z-index:510;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;transition:opacity .6s}
+.imm-back{font-family:var(--font-ui);font-size:.85rem;color:rgba(255,255,255,.5);text-decoration:none;transition:color .3s;padding:8px 16px;border-radius:100px;background:rgba(0,0,0,.3);backdrop-filter:blur(4px)}
+.imm-back:hover{color:#fff;background:rgba(0,0,0,.5)}
+.imm-title-text{font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:8px}
+.imm-counter{font-family:var(--font-ui);font-size:.8rem;color:rgba(255,255,255,.3)}
+
+.imm-hint{position:fixed;bottom:120px;left:0;right:0;z-index:509;text-align:center;font-family:var(--font-ui);font-size:.82rem;color:rgba(255,255,255,.25);transition:opacity 2s;pointer-events:none}
+
+@media(max-width:768px){
+  .imm-ui{padding:0 12px;bottom:30px}
+  .imm-nav-btn{width:42px;height:42px}
+  .imm-title-text{font-size:1rem;letter-spacing:4px}
+  .imm-top-bar{padding:12px 16px}
+}
+
+/* ================================================================
+   暗色模式补充 — 社区、历史、楹联、诗境、诗人行迹、星图等
+   ================================================================ */
+body[data-theme="dark"] .nav-immersion-link{color:var(--accent)!important;border-color:var(--accent)}
+body[data-theme="dark"] .nav-immersion-link:hover{background:var(--accent);color:#fff!important}
+body[data-theme="dark"] .nav-links a{color:var(--text-light)}
+body[data-theme="dark"] .nav-links a:hover,
+body[data-theme="dark"] .nav-links a.active{color:var(--primary)}
+body[data-theme="dark"] .nav-search-icon{color:var(--text-light)}
+body[data-theme="dark"] .nav-search-clear{color:var(--text-light)}
+body[data-theme="dark"] .nav-hamburger span{background:var(--primary)}
+body[data-theme="dark"] .nav-mobile-overlay.active{background:rgba(0,0,0,0.6)}
+body[data-theme="dark"] .nav-links.active{background:rgba(22,33,62,0.98);box-shadow:-4px 0 24px rgba(0,0,0,0.5)}
+body[data-theme="dark"] .theme-toggle-btn{border-color:rgba(255,255,255,0.2);color:var(--text-light)}
+body[data-theme="dark"] .theme-toggle-btn:hover{background:var(--border);border-color:var(--primary)}
+
+/* 历史详情模态框 */
+body[data-theme="dark"] .ht-detail-tag{background:var(--cream);color:var(--text-light)}
+body[data-theme="dark"] .ht-detail-poems{background:var(--cream)}
+body[data-theme="dark"] .ht-detail-map-btn{background:var(--primary);border-color:var(--primary)}
+body[data-theme="dark"] .ht-detail-map-btn:hover{background:var(--secondary);border-color:var(--secondary)}
+body[data-theme="dark"] .ht-dynasty-btn{background:var(--warm-cream)!important;color:var(--text-light)!important}
+body[data-theme="dark"] .ht-dynasty-btn.active{background:var(--primary)!important;color:#fff!important}
+
+/* 诗词社区补充 */
+body[data-theme="dark"] .comm-teaser-section{background:var(--cream)}
+body[data-theme="dark"] .comm-teaser-card{background:var(--warm-cream);border-color:rgba(255,255,255,.08)}
+body[data-theme="dark"] .comm-teaser-card:hover{border-color:var(--accent)}
+body[data-theme="dark"] .comm-detail-title{color:var(--primary)}
+body[data-theme="dark"] .comm-detail-author{color:var(--text-light)}
+body[data-theme="dark"] .comm-detail-close{background:rgba(26,26,46,0.95);color:#e0e0e0}
+body[data-theme="dark"] .comm-detail-close:hover{background:var(--warm-cream);color:#fff}
+body[data-theme="dark"] .comm-login-title{color:var(--primary)}
+body[data-theme="dark"] .comm-login-sub{color:var(--text-light)}
+body[data-theme="dark"] .comm-login-msg{color:#e8a0a0}
+body[data-theme="dark"] .comm-comment-user{color:var(--primary)}
+body[data-theme="dark"] .comm-comment-time{color:var(--text-light)}
+body[data-theme="dark"] .comm-comment-text{color:#e0e0e0}
+body[data-theme="dark"] .comm-vote-score{color:#e0e0e0}
+body[data-theme="dark"] .comm-vote-btn:hover{background:rgba(107,158,117,0.15)}
+body[data-theme="dark"] .comm-vote-btn.voted{color:var(--primary)}
+body[data-theme="dark"] .comm-poem-title-sm{color:var(--primary)}
+body[data-theme="dark"] .comm-poem-content-sm{color:#d0d0d0}
+body[data-theme="dark"] .comm-poem-time{color:var(--text-light)}
+body[data-theme="dark"] .comm-detail-btn{color:var(--accent)}
+body[data-theme="dark"] .comm-loading,
+body[data-theme="dark"] .comm-empty{color:var(--text-light)}
+body[data-theme="dark"] .comm-no-comments{color:var(--text-light)}
+body[data-theme="dark"] .comm-login-to-comment{color:var(--text-light)}
+body[data-theme="dark"] .comm-login-to-comment a{color:var(--accent)}
+body[data-theme="dark"] .comm-user-info{color:var(--primary)}
+body[data-theme="dark"] .comm-user-hint{color:var(--text-light)}
+body[data-theme="dark"] .comm-post-title{color:var(--primary)}
+body[data-theme="dark"] .comm-post-msg{color:var(--accent)}
+body[data-theme="dark"] .comm-toast{background:#e0e0e0;color:var(--cream)}
+
+/* 楹联补充 */
+body[data-theme="dark"] .cpl-result{background:var(--warm-cream)}
+body[data-theme="dark"] .cpl-result .ai-result-header{color:#e0e0e0}
+body[data-theme="dark"] .cpl-example-btn{color:var(--text-light);border-color:var(--border)}
+body[data-theme="dark"] .cpl-example-btn:hover{border-color:var(--accent);color:var(--accent)}
+body[data-theme="dark"] .cpl-examples-label{color:var(--text-light)}
+
+/* 诗词源流补充 */
+body[data-theme="dark"] .history-header .history-title{color:var(--primary)}
+body[data-theme="dark"] .history-header .history-subtitle{color:var(--secondary)}
+body[data-theme="dark"] .history-section-title{color:var(--primary);border-bottom-color:var(--border)}
+body[data-theme="dark"] .ht-card-era{color:var(--primary)}
+body[data-theme="dark"] .ht-card-period{color:var(--text-light)}
+body[data-theme="dark"] .ht-card-works{color:var(--secondary)}
+body[data-theme="dark"] .ht-card-poets{color:var(--accent)}
+body[data-theme="dark"] .ht-card-desc{color:var(--text-light)}
+body[data-theme="dark"] .ht-card-features{color:var(--accent)}
+body[data-theme="dark"] .ht-card-expand{color:var(--primary)}
+body[data-theme="dark"] .hs-card-region{color:var(--primary)}
+body[data-theme="dark"] .hs-card-region-en{color:var(--text-light)}
+body[data-theme="dark"] .hs-card-poets{color:var(--accent)}
+body[data-theme="dark"] .hs-card-desc{color:var(--text-light)}
+body[data-theme="dark"] .ht-detail-era{color:var(--primary)}
+body[data-theme="dark"] .ht-detail-period{color:var(--secondary)}
+body[data-theme="dark"] .ht-detail-section-title{color:var(--primary)}
+body[data-theme="dark"] .ht-detail-p{color:var(--text-light)}
+body[data-theme="dark"] .ht-cards-grid::before{opacity:0.6}
+body[data-theme="dark"] .history-3d-hint{color:var(--text-light)}
+
+/* 诗人行迹补充 */
+body[data-theme="dark"] .pm-title{color:var(--primary)}
+body[data-theme="dark"] .pm-subtitle{color:var(--secondary)}
+body[data-theme="dark"] .pm-timeline-label{color:var(--primary)}
+body[data-theme="dark"] .pm-timeline-year{color:var(--accent)}
+body[data-theme="dark"] .pm-timeline-range{color:var(--text-light)}
+body[data-theme="dark"] .pm-event-year{color:#fff}
+body[data-theme="dark"] .pm-event-place{color:var(--primary)}
+body[data-theme="dark"] .pm-event-text{color:#e0e0e0}
+body[data-theme="dark"] .pm-event-desc{color:var(--text-light)}
+body[data-theme="dark"] .pm-event-poem{background:var(--cream)}
+body[data-theme="dark"] .pm-event-poem-title{color:var(--primary)}
+body[data-theme="dark"] .pm-event-poem-excerpt{color:var(--secondary)}
+body[data-theme="dark"] .pm-event-placeholder{color:var(--text-light)}
+
+/* 诗云星图补充 */
+body[data-theme="dark"] .pn-title{color:#e8e8f0}
+body[data-theme="dark"] .pn-subtitle{color:rgba(200,210,230,.6)}
+
+/* 诗境补充 */
+body[data-theme="dark"] .imm-title-text{color:rgba(255,255,255,.35)}
+body[data-theme="dark"] .imm-counter{color:rgba(255,255,255,.3)}
+body[data-theme="dark"] .imm-back{color:rgba(255,255,255,.5);background:rgba(0,0,0,.3)}
+body[data-theme="dark"] .imm-back:hover{color:#fff;background:rgba(0,0,0,.5)}
+
+/* AI赋诗补充 */
+body[data-theme="dark"] .ai-section{background:var(--cream)}
+body[data-theme="dark"] .ai-title{color:var(--primary)}
+body[data-theme="dark"] .ai-subtitle{color:var(--secondary)}
+body[data-theme="dark"] .ai-card-title{color:var(--primary)}
+body[data-theme="dark"] .ai-card-desc{color:var(--text-light)}
+body[data-theme="dark"] .ai-no-selection{color:var(--text-light)}
+body[data-theme="dark"] .ai-result-title{color:var(--primary)}
+body[data-theme="dark"] .ai-result-title-en{color:var(--secondary)}
+body[data-theme="dark"] .ai-settings-header{color:var(--text-light)}
+body[data-theme="dark"] .ai-settings-header:hover{color:var(--primary)}
+body[data-theme="dark"] .ai-label{color:#e0e0e0}
+body[data-theme="dark"] .ai-loading-text{color:var(--primary)}
+body[data-theme="dark"] .ai-loading-sub{color:var(--text-light)}
+body[data-theme="dark"] .ai-history h3{color:var(--primary)}
+body[data-theme="dark"] .ai-history-item-title{color:var(--primary)}
+body[data-theme="dark"] .ai-history-item-time{color:var(--text-light)}
+body[data-theme="dark"] .ai-history-item-preview{color:var(--secondary)}
+body[data-theme="dark"] .ai-history-empty{color:var(--text-light)}
+body[data-theme="dark"] .ai-settings-info a{color:var(--accent)}
+body[data-theme="dark"] .ai-result-badge{background:rgba(107,158,117,0.15);color:var(--primary)}
+body[data-theme="dark"] .ai-action-btn{background:var(--cream);color:var(--text-light);border-color:var(--border)}
+body[data-theme="dark"] .ai-action-btn:hover{background:var(--warm-cream);border-color:var(--primary);color:var(--primary)}
+body[data-theme="dark"] .ai-toast{background:#e0e0e0;color:var(--cream)}
+body[data-theme="dark"] .ai-key-warning{background:rgba(196,163,90,0.1);color:var(--accent);border-top-color:rgba(196,163,90,0.15)}
+body[data-theme="dark"] .ai-result-translator-note{color:var(--accent)}
+body[data-theme="dark"] .ai-history-load-btn,
+body[data-theme="dark"] .ai-history-del-btn{background:var(--cream);border-color:var(--border);color:var(--text-light)}
+
+/* 暗色模式通用覆盖 */
+body[data-theme="dark"] .cpl-title,
+body[data-theme="dark"] .cpl-subtitle{color:var(--primary)}
+body[data-theme="dark"] .cpl-header-desc{color:var(--text-light)}
+body[data-theme="dark"] .cpl-intro-cn{color:#c8d6e5}
+body[data-theme="dark"] .cpl-intro-en{color:#a0b4c8}
+body[data-theme="dark"] .cpl-intro-cn h3,
+body[data-theme="dark"] .cpl-intro-en h3{color:var(--primary);border-bottom-color:var(--border)}
+body[data-theme="dark"] .cpl-structure-item{background:var(--warm-cream);border-top-color:var(--primary)}
+body[data-theme="dark"] .cpl-structure-item p{color:#8899aa}
+
+/* ================================================================
+   法律页面 Legal Pages（隐私政策 / 用户协议）
+   ================================================================ */
+.legal-section{padding:calc(var(--nav-height) + 40px) 20px 60px;background:var(--cream);min-height:100vh}
+.legal-container{max-width:800px;margin:0 auto}
+.legal-title{font-size:2rem;color:var(--primary);margin-bottom:4px;text-align:center}
+.legal-date{font-size:.85rem;color:var(--text-light);text-align:center;margin-bottom:40px;font-family:var(--font-ui)}
+.legal-block{background:#fff;border-radius:var(--radius);padding:24px 28px;margin-bottom:20px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.legal-block h3{font-size:1.05rem;color:var(--primary);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.legal-block p{font-size:.92rem;color:var(--text-dark);line-height:1.9;margin-bottom:8px}
+.legal-block ul{padding-left:20px;margin-bottom:8px}
+.legal-block li{font-size:.92rem;color:var(--text-dark);line-height:1.9;margin-bottom:4px}
+.legal-block a{color:var(--accent)}
+.legal-block em{color:var(--secondary)}
+
+/* 404 页面 */
+.error-section{min-height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(var(--nav-height) + 40px) 20px;background:var(--cream)}
+.error-container{max-width:520px}
+.error-code{font-size:6rem;font-weight:800;color:var(--primary);opacity:.15;line-height:1;margin-bottom:-16px;font-family:var(--font-en)}
+.error-title{font-size:1.6rem;color:var(--primary);margin-bottom:8px}
+.error-desc{font-size:.95rem;color:var(--text-light);line-height:1.8;margin-bottom:32px}
+
+/* Dark mode: legal + 404 */
+body[data-theme="dark"] .legal-section,
+body[data-theme="dark"] .error-section{background:var(--cream)}
+body[data-theme="dark"] .legal-block{background:var(--warm-cream);border-color:var(--border)}
+
+/* Print */
+@media print{.nav,.modal-overlay{display:none!important}}
+
+/* ================================================================
+   二十四节气 Solar Terms
+   ================================================================ */
+
+/* Hero */
+.st-hero{text-align:center;padding:calc(var(--nav-height) + 48px) 24px 48px;background:linear-gradient(180deg,var(--warm-cream) 0%,var(--cream) 100%)}
+.st-hero-content{max-width:700px;margin:0 auto}
+.st-hero-title{font-size:2.8rem;color:var(--primary);font-family:var(--font-display);font-weight:800;letter-spacing:4px;margin-bottom:8px}
+.st-hero-subtitle{font-family:var(--font-en);font-size:1.2rem;color:var(--secondary);font-style:italic;margin-bottom:12px}
+.st-hero-desc{font-size:.95rem;color:var(--text-light);line-height:1.9;font-family:var(--font-ui)}
+
+/* Main Layout */
+.st-main-section{padding:0 24px}
+.st-main-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;max-width:var(--max-width);margin:0 auto;align-items:start}
+.st-wheel-col{display:flex;justify-content:center}
+.st-wheel-wrap{position:sticky;top:calc(var(--nav-height) + 20px);width:100%;max-width:500px}
+.st-wheel-svg{width:100%;height:auto;max-width:500px}
+.st-wheel-segment{transition:opacity .25s,filter .25s}
+.st-wheel-segment:hover{filter:brightness(1.2);opacity:1!important}
+.st-wheel-segment.active{opacity:1!important;filter:brightness(1.25) drop-shadow(0 0 8px rgba(0,0,0,0.2))}
+.st-wheel-center-text{font-family:var(--font-display);font-size:2.5rem;fill:var(--primary);user-select:none;pointer-events:none}
+.st-wheel-label{user-select:none;pointer-events:none}
+
+/* Detail Panel */
+.st-detail{background:#fff;border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow);min-height:400px}
+.st-detail-header{margin-bottom:20px}
+.st-detail-badge{display:inline-block;padding:4px 14px;border-radius:100px;font-size:.78rem;font-family:var(--font-ui);font-weight:500;margin-bottom:12px}
+.st-detail-name{font-size:2.2rem;color:var(--primary);font-family:var(--font-display);font-weight:700;line-height:1.3}
+.st-detail-name-en{font-family:var(--font-en);font-size:1rem;color:var(--secondary);font-style:italic;margin-bottom:4px}
+.st-detail-pinyin{font-size:.82rem;color:var(--text-light);font-family:var(--font-ui);margin-bottom:10px}
+.st-detail-date{display:inline-block;padding:4px 14px;background:var(--warm-cream);border-radius:100px;font-size:.8rem;color:var(--accent);font-family:var(--font-ui);margin-bottom:20px}
+.st-detail-body{margin-top:16px}
+.st-detail-desc{font-size:.9rem;color:var(--text-light);line-height:2;font-family:var(--font-ui);margin-bottom:16px}
+.st-detail-significance{padding:12px 16px;background:var(--warm-cream);border-radius:var(--radius);border-left:4px solid var(--primary);font-size:.85rem;color:var(--secondary);line-height:1.8;font-family:var(--font-ui);margin-bottom:24px}
+
+/* Detail Nav Arrows */
+.st-detail-nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px}
+.st-detail-nav-btn{padding:8px 18px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.82rem;font-family:var(--font-ui);color:var(--text-dark);transition:all .2s}
+.st-detail-nav-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--warm-cream)}
+
+/* Poem Card inside Detail */
+.st-poems-section{margin-top:8px}
+.st-poem-card{background:var(--cream);border-radius:var(--radius);padding:20px;margin-bottom:16px;border:1px solid var(--border)}
+.st-poem-card-header{margin-bottom:12px}
+.st-poem-card-title{font-size:1.1rem;color:var(--primary);font-weight:700;font-family:var(--font-display)}
+.st-poem-card-poet{font-size:.8rem;color:var(--text-light);margin-top:2px}
+.st-poem-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.st-poem-tab{padding:5px 14px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.78rem;font-family:var(--font-ui);color:var(--text-light);transition:all .2s}
+.st-poem-tab:hover{border-color:var(--primary);color:var(--primary)}
+.st-poem-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.st-poem-tab-content{display:none}
+.st-poem-tab-content.active{display:block}
+.st-poem-text{font-family:var(--font-display);font-size:.95rem;line-height:2;color:var(--text-dark);white-space:pre-wrap;background:rgba(255,255,255,0.6);padding:16px;border-radius:8px}
+.st-poem-analysis{font-size:.85rem;line-height:1.9;color:var(--text-light);font-family:var(--font-ui)}
+
+/* No Poem / AI Generate */
+.st-no-poem{text-align:center;padding:32px 20px}
+.st-no-poem p{font-size:.9rem;color:var(--text-light);margin-bottom:8px}
+.st-generate-btn{padding:12px 28px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:100px;font-size:.9rem;cursor:pointer;font-family:var(--font-ui);font-weight:600;transition:all .25s;box-shadow:0 4px 12px rgba(44,62,45,0.25)}
+.st-generate-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(44,62,45,0.35)}
+.st-generate-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.st-generate-msg{margin-top:12px;font-size:.82rem;font-family:var(--font-ui)}
+
+/* Season Filter Tabs */
+.st-tabs-section{padding:0 24px}
+.st-season-tabs{display:flex;gap:12px;justify-content:center;margin:32px 0;flex-wrap:wrap;max-width:600px;margin-left:auto;margin-right:auto}
+.st-season-tab{padding:10px 24px;border:2px solid var(--border);border-radius:100px;cursor:pointer;font-size:.88rem;font-family:var(--font-ui);background:#fff;color:var(--text-dark);transition:all .25s}
+.st-season-tab:hover{border-color:var(--primary)}
+.st-season-tab.active{color:#fff}
+.st-season-tab.spring.active{background:#6B8E23;border-color:#6B8E23}
+.st-season-tab.summer.active{background:#C41E3A;border-color:#C41E3A}
+.st-season-tab.autumn.active{background:var(--gold);border-color:var(--gold)}
+.st-season-tab.winter.active{background:#4682B4;border-color:#4682B4}
+
+/* All Terms Grid */
+.st-grid-section{padding:0 24px 60px}
+.st-grid-header{text-align:center;margin:40px 0 24px}
+.st-grid-title{font-size:1.6rem;color:var(--primary);font-weight:700;font-family:var(--font-display)}
+.st-grid-subtitle{font-family:var(--font-en);font-size:.85rem;color:var(--secondary);font-style:italic;margin-top:4px}
+.st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:var(--max-width);margin:0 auto}
+.st-grid-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);cursor:pointer;transition:all .25s;border-left:4px solid var(--primary);position:relative;overflow:hidden}
+.st-grid-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.st-grid-season-dot{display:none}
+.st-grid-season-label{font-size:.9rem;margin-bottom:6px;display:block}
+.st-grid-card-name{font-size:1.05rem;color:var(--primary);font-weight:700;font-family:var(--font-display);margin-top:4px}
+.st-grid-card-name-en{font-family:var(--font-en);font-size:.7rem;color:var(--text-light);font-style:italic;margin-top:2px}
+.st-grid-card-date{font-size:.75rem;color:var(--accent);margin-top:6px;font-family:var(--font-ui)}
+.st-grid-poem-indicator{display:inline-block;margin-top:6px;font-size:.7rem;color:var(--accent);background:var(--warm-cream);padding:2px 8px;border-radius:100px}
+
+/* ======== Solar Terms Dark Mode ======== */
+body[data-theme="dark"] .st-hero{background:linear-gradient(180deg,var(--cream) 0%,var(--cream) 100%)}
+body[data-theme="dark"] .st-detail{background:var(--warm-cream)}
+body[data-theme="dark"] .st-detail-nav-btn{background:var(--cream);color:var(--text-light);border-color:var(--border)}
+body[data-theme="dark"] .st-detail-nav-btn:hover{border-color:var(--primary);color:var(--primary)}
+body[data-theme="dark"] .st-detail-date{background:var(--cream)}
+body[data-theme="dark"] .st-detail-significance{background:var(--cream)}
+body[data-theme="dark"] .st-poem-card{background:var(--cream);border-color:var(--border)}
+body[data-theme="dark"] .st-poem-text{background:rgba(0,0,0,0.3)}
+body[data-theme="dark"] .st-poem-tab{background:var(--cream);border-color:var(--border);color:var(--text-light)}
+body[data-theme="dark"] .st-grid-card{background:var(--warm-cream)}
+body[data-theme="dark"] .st-grid-poem-indicator{background:var(--cream)}
+body[data-theme="dark"] .st-season-tab{background:var(--cream);color:var(--text-light);border-color:var(--border)}
+body[data-theme="dark"] .st-generate-btn{background:linear-gradient(135deg,var(--secondary),#6B8E23)}
+
+/* ======== Solar Terms Responsive ======== */
+@media(max-width:900px){
+  .st-main-layout{grid-template-columns:1fr;gap:24px}
+  .st-wheel-wrap{position:static;max-width:380px;margin:0 auto}
+  .st-grid{grid-template-columns:repeat(2,1fr)}
+  .st-hero-title{font-size:2rem}
+  .st-detail-name{font-size:1.6rem}
+}
+@media(max-width:480px){
+  .st-grid{grid-template-columns:1fr}
+  .st-wheel-wrap{max-width:300px}
+  .st-detail{padding:20px}
+  .st-detail-name{font-size:1.4rem}
+  .st-hero-title{font-size:1.6rem}
+  .st-hero-subtitle{font-size:1rem}
+  .st-main-layout{gap:16px}
+  .st-season-tabs{gap:6px}
+  .st-season-tab{padding:8px 16px;font-size:.78rem}
+}
+
+/* ================================================================
+   神话与诗词 Mythology & Poetry
+   ================================================================ */
+
+/* Hero */
+.mp-hero{text-align:center;padding:calc(var(--nav-height) + 48px) 24px 48px;background:linear-gradient(180deg,var(--warm-cream) 0%,var(--cream) 100%)}
+.mp-hero-content{max-width:700px;margin:0 auto}
+.mp-hero-title{font-size:2.8rem;color:var(--primary);font-family:var(--font-display);font-weight:800;letter-spacing:4px;margin-bottom:8px}
+.mp-hero-subtitle{font-family:var(--font-en);font-size:1.2rem;color:var(--secondary);font-style:italic;margin-bottom:12px}
+.mp-hero-desc{font-size:.95rem;color:var(--text-dark);line-height:1.9;font-family:var(--font-ui);margin-bottom:4px}
+.mp-hero-desc-en{font-size:.85rem;color:var(--text-light);font-family:var(--font-en);font-style:italic;line-height:1.7}
+
+/* Main */
+.mp-main{padding:0}
+
+/* Myth Section */
+.mp-myth-section{padding:56px 24px}
+.mp-myth-section:nth-child(even){background:var(--warm-cream)}
+.mp-myth-inner{max-width:var(--max-width);margin:0 auto}
+.mp-myth-header{display:flex;align-items:center;gap:24px;margin-bottom:28px}
+.mp-myth-icon{font-size:3.5rem;line-height:1;flex-shrink:0}
+.mp-myth-header-text{flex:1}
+.mp-myth-name{font-size:1.8rem;color:var(--primary);font-weight:700;font-family:var(--font-display);margin-bottom:2px}
+.mp-myth-name-en{font-family:var(--font-en);font-size:.9rem;color:var(--secondary);font-style:italic}
+
+/* Block Cards */
+.mp-block{background:#fff;border-radius:var(--radius-lg);padding:28px;margin-bottom:20px;box-shadow:var(--shadow)}
+.mp-block-label{font-size:.88rem;color:var(--accent);font-weight:600;margin-bottom:12px;font-family:var(--font-ui);border-bottom:1px solid var(--border);padding-bottom:8px}
+.mp-block-label-en{font-weight:400;font-style:italic;font-size:.78rem;color:var(--text-light)}
+.mp-summary-cn,.mp-analysis-cn{font-size:.9rem;color:var(--text-dark);line-height:2;font-family:var(--font-ui);margin-bottom:14px}
+.mp-summary-en,.mp-analysis-en{font-size:.85rem;color:var(--text-light);line-height:1.85;font-family:var(--font-en);font-style:italic}
+
+/* Poem Cards */
+.mp-poems-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:4px}
+.mp-poem-card{background:var(--cream);border-radius:var(--radius);padding:20px;border:1px solid var(--border)}
+.mp-poem-card-header{margin-bottom:12px}
+.mp-poem-card-title{font-size:1.05rem;color:var(--primary);font-weight:700;font-family:var(--font-display)}
+.mp-poem-card-poet{font-size:.78rem;color:var(--text-light);margin-top:2px}
+.mp-poem-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.mp-poem-tab{padding:5px 14px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.78rem;font-family:var(--font-ui);color:var(--text-light);transition:all .2s}
+.mp-poem-tab:hover{border-color:var(--primary);color:var(--primary)}
+.mp-poem-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mp-poem-tab-content{display:none}
+.mp-poem-tab-content.active{display:block}
+.mp-poem-text{font-family:var(--font-display);font-size:.9rem;line-height:2;color:var(--text-dark);white-space:pre-wrap;background:rgba(255,255,255,0.6);padding:14px;border-radius:8px;margin:0}
+.mp-poem-analysis{font-size:.85rem;line-height:1.9;color:var(--text-light);font-family:var(--font-ui)}
+
+/* ======== Myth-Poetry Dark Mode ======== */
+body[data-theme="dark"] .mp-hero{background:linear-gradient(180deg,var(--cream) 0%,var(--cream) 100%)}
+body[data-theme="dark"] .mp-myth-section:nth-child(even){background:var(--warm-cream)}
+body[data-theme="dark"] .mp-block{background:var(--warm-cream)}
+body[data-theme="dark"] .mp-block-label{border-bottom-color:var(--border)}
+body[data-theme="dark"] .mp-summary-cn,
+body[data-theme="dark"] .mp-analysis-cn{color:#c8d6e5}
+body[data-theme="dark"] .mp-summary-en,
+body[data-theme="dark"] .mp-analysis-en{color:#a0b4c8}
+body[data-theme="dark"] .mp-poem-card{background:var(--cream);border-color:var(--border)}
+body[data-theme="dark"] .mp-poem-text{background:rgba(0,0,0,0.3)}
+body[data-theme="dark"] .mp-poem-tab{background:var(--cream);border-color:var(--border);color:var(--text-light)}
+
+/* ======== Myth-Poetry Responsive ======== */
+@media(max-width:900px){
+  .mp-poems-grid{grid-template-columns:1fr}
+  .mp-hero-title{font-size:2rem}
+  .mp-myth-name{font-size:1.4rem}
+  .mp-myth-header{gap:16px}
+  .mp-myth-icon{font-size:2.5rem}
+}
+@media(max-width:480px){
+  .mp-hero-title{font-size:1.6rem}
+  .mp-myth-section{padding:36px 16px}
+  .mp-myth-header{flex-direction:column;text-align:center}
+  .mp-myth-name{font-size:1.2rem}
+  .mp-block{padding:20px}
+}
+
+/* ================================================================
+   家国情怀 Patriotism & Poetry
+   ================================================================ */
+
+.pp-hero{text-align:center;padding:calc(var(--nav-height) + 48px) 24px 48px;background:linear-gradient(180deg,var(--warm-cream) 0%,var(--cream) 100%)}
+.pp-hero-content{max-width:700px;margin:0 auto}
+.pp-hero-title{font-size:2.8rem;color:var(--primary);font-family:var(--font-display);font-weight:800;letter-spacing:4px;margin-bottom:8px}
+.pp-hero-subtitle{font-family:var(--font-en);font-size:1.2rem;color:var(--secondary);font-style:italic;margin-bottom:12px}
+.pp-hero-desc{font-size:.92rem;color:var(--text-dark);line-height:1.8;font-family:var(--font-ui);margin:0}
+.pp-hero-desc-en{font-size:.82rem;color:var(--text-light);font-family:var(--font-en);font-style:italic;line-height:1.7;margin:0}
+
+/* Intro */
+.pp-intro{padding:32px 24px 48px;background:var(--cream)}
+.pp-intro-inner{max-width:var(--max-width);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.pp-intro-cn,.pp-intro-en{font-size:.88rem;line-height:2;font-family:var(--font-ui)}
+.pp-intro-cn p,.pp-intro-en p{margin-bottom:14px}
+.pp-intro-en{font-family:var(--font-en);color:var(--secondary)}
+
+/* Dimension Section */
+.pp-dim-section{padding:48px 24px}
+.pp-dim-section:nth-child(odd){background:var(--warm-cream)}
+.pp-dim-inner{max-width:var(--max-width);margin:0 auto}
+.pp-dim-header{display:flex;align-items:flex-start;gap:24px;margin-bottom:20px}
+.pp-dim-icon{font-size:3rem;line-height:1;flex-shrink:0}
+.pp-dim-header-text{flex:1}
+.pp-dim-name{font-size:1.8rem;font-weight:700;font-family:var(--font-display);margin-bottom:2px}
+.pp-dim-name-en{font-family:var(--font-en);font-size:.85rem;color:var(--text-light);font-style:italic}
+.pp-dim-tagline{font-size:.85rem;color:var(--accent);font-style:italic;margin-top:6px;font-family:var(--font-display);border-left:3px solid var(--accent);padding-left:12px}
+.pp-dim-desc{margin-bottom:20px}
+.pp-desc-cn{font-size:.9rem;color:var(--text-dark);line-height:1.9;font-family:var(--font-ui);margin-bottom:8px}
+.pp-desc-en{font-size:.82rem;color:var(--text-light);line-height:1.7;font-family:var(--font-en);font-style:italic}
+.pp-dim-poems-label{font-size:.85rem;color:var(--accent);font-weight:600;margin-bottom:12px;font-family:var(--font-ui)}
+
+/* Poem Cards */
+.pp-poems-list{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.pp-poem-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-left:3px solid var(--primary)}
+.pp-poem-card:nth-child(even){border-left-color:var(--accent)}
+.pp-poem-card-header{margin-bottom:12px}
+.pp-poem-card-title{font-size:1.05rem;color:var(--primary);font-weight:700;font-family:var(--font-display)}
+.pp-poem-card-poet{font-size:.78rem;color:var(--text-light)}
+.pp-poem-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pp-poem-tab{padding:5px 14px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.78rem;font-family:var(--font-ui);color:var(--text-light);transition:all .2s}
+.pp-poem-tab:hover{border-color:var(--primary);color:var(--primary)}
+.pp-poem-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pp-poem-tab-content{display:none}
+.pp-poem-tab-content.active{display:block}
+.pp-poem-text{font-family:var(--font-display);font-size:.9rem;line-height:2;color:var(--text-dark);white-space:pre-wrap;background:var(--cream);padding:14px;border-radius:8px;margin:0}
+.pp-poem-analysis{font-size:.85rem;line-height:1.9;color:var(--text-light);font-family:var(--font-ui)}
+
+/* Dark Mode */
+body[data-theme="dark"] .pp-hero{background:linear-gradient(180deg,var(--cream) 0%,var(--cream) 100%)}
+body[data-theme="dark"] .pp-dim-section:nth-child(odd){background:var(--warm-cream)}
+body[data-theme="dark"] .pp-intro{background:var(--cream)}
+body[data-theme="dark"] .pp-intro-cn{color:#c8d6e5}
+body[data-theme="dark"] .pp-poem-card{background:var(--warm-cream)}
+body[data-theme="dark"] .pp-poem-text{background:var(--cream)}
+body[data-theme="dark"] .pp-poem-tab{background:var(--cream);border-color:var(--border);color:var(--text-light)}
+
+/* Responsive */
+@media(max-width:900px){
+  .pp-poems-list{grid-template-columns:1fr}
+  .pp-intro-inner{grid-template-columns:1fr;gap:20px}
+  .pp-hero-title{font-size:2rem}
+  .pp-dim-name{font-size:1.4rem}
+}
+@media(max-width:480px){
+  .pp-hero-title{font-size:1.6rem}
+  .pp-dim-section{padding:32px 16px}
+  .pp-dim-header{flex-direction:column;text-align:center;gap:12px}
+  .pp-dim-name{font-size:1.2rem}
+  .pp-dim-tagline{border-left:none;padding-left:0;text-align:center}
+  .pp-poem-card{padding:16px}
+}
+
+/* ================================================================
+   书画艺术 Painting, Calligraphy & Poetry
+   ================================================================ */
+.ap-hero{text-align:center;padding:calc(var(--nav-height) + 48px) 24px 48px;background:linear-gradient(180deg,var(--warm-cream) 0%,var(--cream) 100%)}
+.ap-hero-content{max-width:700px;margin:0 auto}
+.ap-hero-title{font-size:2.8rem;color:var(--primary);font-family:var(--font-display);font-weight:800;letter-spacing:4px;margin-bottom:8px}
+.ap-hero-subtitle{font-family:var(--font-en);font-size:1.2rem;color:var(--secondary);font-style:italic;margin-bottom:12px}
+.ap-hero-desc{font-size:.92rem;color:var(--text-dark);line-height:1.8;font-family:var(--font-ui);margin:0}
+.ap-hero-desc-en{font-size:.82rem;color:var(--text-light);font-family:var(--font-en);font-style:italic;line-height:1.7;margin:0}
+.ap-intro{padding:32px 24px 48px;background:var(--cream)}
+.ap-intro-inner{max-width:var(--max-width);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.ap-intro-cn,.ap-intro-en{font-size:.88rem;line-height:2;font-family:var(--font-ui)}
+.ap-intro-en{font-family:var(--font-en);color:var(--secondary)}
+.ap-dim-section{padding:48px 24px}
+.ap-dim-section:nth-child(odd){background:var(--warm-cream)}
+.ap-dim-inner{max-width:var(--max-width);margin:0 auto}
+.ap-dim-header{display:flex;align-items:flex-start;gap:24px;margin-bottom:20px}
+.ap-dim-icon{font-size:3rem;line-height:1;flex-shrink:0}
+.ap-dim-header-text{flex:1}
+.ap-dim-name{font-size:1.8rem;font-weight:700;font-family:var(--font-display);margin-bottom:2px}
+.ap-dim-name-en{font-family:var(--font-en);font-size:.85rem;color:var(--text-light);font-style:italic}
+.ap-dim-desc{margin-bottom:20px}
+.ap-desc-cn{font-size:.9rem;color:var(--text-dark);line-height:1.9;font-family:var(--font-ui);margin-bottom:8px}
+.ap-desc-en{font-size:.82rem;color:var(--text-light);line-height:1.7;font-family:var(--font-en);font-style:italic}
+.ap-dim-poems-label{font-size:.85rem;color:var(--accent);font-weight:600;margin-bottom:12px;font-family:var(--font-ui)}
+.ap-poems-list{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ap-poem-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-top:3px solid var(--primary)}
+.ap-poem-card-title{font-size:1.05rem;color:var(--primary);font-weight:700;font-family:var(--font-display)}
+.ap-poem-card-poet{font-size:.78rem;color:var(--text-light);margin:2px 0 12px}
+.ap-poem-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ap-poem-tab{padding:5px 14px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.78rem;font-family:var(--font-ui);color:var(--text-light);transition:all .2s}
+.ap-poem-tab:hover{border-color:var(--primary);color:var(--primary)}
+.ap-poem-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ap-poem-tab-content{display:none}
+.ap-poem-tab-content.active{display:block}
+.ap-poem-text{font-family:var(--font-display);font-size:.9rem;line-height:2;color:var(--text-dark);white-space:pre-wrap;background:var(--cream);padding:14px;border-radius:8px;margin:0}
+.ap-poem-analysis{font-size:.85rem;line-height:1.9;color:var(--text-light);font-family:var(--font-ui)}
+body[data-theme="dark"] .ap-hero{background:linear-gradient(180deg,var(--cream) 0%,var(--cream) 100%)}
+body[data-theme="dark"] .ap-dim-section:nth-child(odd){background:var(--warm-cream)}
+body[data-theme="dark"] .ap-poem-card{background:var(--warm-cream)}
+body[data-theme="dark"] .ap-poem-text{background:var(--cream)}
+body[data-theme="dark"] .ap-poem-tab{background:var(--cream);border-color:var(--border);color:var(--text-light)}
+@media(max-width:900px){.ap-poems-list{grid-template-columns:1fr}.ap-intro-inner{grid-template-columns:1fr;gap:20px}.ap-hero-title{font-size:2rem}.ap-dim-name{font-size:1.4rem}}
+@media(max-width:480px){.ap-hero-title{font-size:1.6rem}.ap-dim-section{padding:32px 16px}.ap-dim-header{flex-direction:column;text-align:center;gap:12px}}
+
+/* ================================================================
+   通用维度页面样式 (dim-renderer) — 替代 mp-/pp-/ap-/af- 四组重复
+   ================================================================ */
+.dim-hero{text-align:center;padding:calc(var(--nav-height) + 48px) 24px 48px;background:linear-gradient(180deg,var(--warm-cream) 0%,var(--cream) 100%)}
+.dim-hero-content{max-width:700px;margin:0 auto}
+.dim-hero-title{font-size:2.8rem;color:var(--primary);font-family:var(--font-display);font-weight:800;letter-spacing:4px;margin-bottom:8px}
+.dim-hero-subtitle{font-family:var(--font-en);font-size:1.2rem;color:var(--secondary);font-style:italic;margin-bottom:12px}
+.dim-hero-desc{font-size:.92rem;color:var(--text-dark);line-height:1.8;font-family:var(--font-ui);margin:0}
+.dim-hero-desc-en{font-size:.82rem;color:var(--text-light);font-family:var(--font-en);font-style:italic;line-height:1.7;margin:0}
+.dim-intro{padding:32px 24px 48px;background:var(--cream)}
+.dim-intro-inner{max-width:var(--max-width);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.dim-intro-cn,.dim-intro-en{font-size:.88rem;line-height:2;font-family:var(--font-ui)}
+.dim-intro-en{font-family:var(--font-en);color:var(--secondary)}
+.dim-section{padding:48px 24px}
+.dim-section:nth-child(odd){background:var(--warm-cream)}
+.dim-inner{max-width:var(--max-width);margin:0 auto}
+.dim-header{display:flex;align-items:flex-start;gap:24px;margin-bottom:20px}
+.dim-icon{font-size:3rem;line-height:1;flex-shrink:0}
+.dim-header-text{flex:1}
+.dim-name{font-size:1.8rem;font-weight:700;font-family:var(--font-display);margin-bottom:2px}
+.dim-name-en{font-family:var(--font-en);font-size:.85rem;color:var(--text-light);font-style:italic}
+.dim-tagline{font-size:.85rem;color:var(--accent);font-style:italic;margin-top:6px;font-family:var(--font-display);border-left:3px solid var(--accent);padding-left:12px}
+.dim-desc{margin-bottom:20px}
+.dim-desc-cn{font-size:.9rem;color:var(--text-dark);line-height:1.9;font-family:var(--font-ui);margin-bottom:8px}
+.dim-desc-en{font-size:.82rem;color:var(--text-light);line-height:1.7;font-family:var(--font-en);font-style:italic}
+.dim-poems-label{font-size:.85rem;color:var(--accent);font-weight:600;margin-bottom:12px;font-family:var(--font-ui)}
+.dim-poems-list{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.dim-poem-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-top:3px solid var(--primary)}
+.dim-poem-card-title{font-size:1.05rem;color:var(--primary);font-weight:700;font-family:var(--font-display)}
+.dim-poem-card-poet{font-size:.78rem;color:var(--text-light);margin:2px 0 12px}
+.dim-poem-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.dim-poem-tab{padding:5px 14px;border:1px solid var(--border);border-radius:100px;background:#fff;cursor:pointer;font-size:.78rem;font-family:var(--font-ui);color:var(--text-light);transition:all .2s}
+.dim-poem-tab:hover{border-color:var(--primary);color:var(--primary)}
+.dim-poem-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.dim-poem-tab-content{display:none}
+.dim-poem-tab-content.active{display:block}
+.dim-poem-text{font-family:var(--font-display);font-size:.9rem;line-height:2;color:var(--text-dark);white-space:pre-wrap;background:var(--cream);padding:14px;border-radius:8px;margin:0}
+.dim-poem-analysis{font-size:.85rem;line-height:1.9;color:var(--text-light);font-family:var(--font-ui)}
+/* Dark mode */
+body[data-theme="dark"] .dim-hero{background:linear-gradient(180deg,var(--cream) 0%,var(--cream) 100%)}
+body[data-theme="dark"] .dim-section:nth-child(odd){background:var(--warm-cream)}
+body[data-theme="dark"] .dim-poem-card{background:var(--warm-cream)}
+body[data-theme="dark"] .dim-poem-text{background:var(--cream)}
+body[data-theme="dark"] .dim-poem-tab{background:var(--cream);border-color:var(--border);color:var(--text-light)}
+body[data-theme="dark"] .dim-intro-cn{color:#c8d6e5}
+/* Responsive */
+@media(max-width:900px){.dim-poems-list{grid-template-columns:1fr}.dim-intro-inner{grid-template-columns:1fr;gap:20px}.dim-hero-title{font-size:2rem}.dim-name{font-size:1.4rem}}
+@media(max-width:480px){.dim-hero-title{font-size:1.6rem}.dim-section{padding:32px 16px}.dim-header{flex-direction:column;text-align:center;gap:12px}.dim-tagline{border-left:none;padding-left:0;text-align:center}}
+
+/* ================================================================
+   个人空间 Profile
+   ================================================================ */
+.profile-section{padding:calc(var(--nav-height) + 40px) 20px 80px;background:var(--cream);min-height:100vh}
+.profile-container{max-width:720px;margin:0 auto}
+.profile-login-prompt{text-align:center;padding:80px 20px;background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+
+.profile-header{display:flex;gap:24px;align-items:flex-start;background:#fff;border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow);margin-bottom:24px}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;flex-shrink:0}
+.profile-info{flex:1}
+.profile-username{font-size:1.6rem;color:var(--primary);margin-bottom:4px}
+.profile-bio{font-size:.9rem;color:var(--text-light);line-height:1.6;margin-bottom:16px}
+.profile-stats{display:flex;gap:24px;margin-bottom:16px}
+.profile-stat{font-size:.85rem;color:var(--text-light)}
+.profile-stat-num{font-size:1.3rem;font-weight:700;color:var(--accent)}
+.profile-edit-btn{background:transparent;border:1px solid var(--border);border-radius:100px;padding:6px 16px;font-size:.8rem;color:var(--text-light);cursor:pointer;font-family:var(--font-ui);transition:all .2s}
+.profile-edit-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+.profile-edit-panel{background:#fff;border-radius:var(--radius);padding:16px 20px;margin-bottom:24px;box-shadow:var(--shadow)}
+.profile-edit-textarea{width:100%;min-height:80px;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;font-family:var(--font-ui);resize:vertical;outline:none;background:var(--cream)}
+.profile-edit-textarea:focus{border-color:var(--primary)}
+
+.profile-works-section{margin-top:8px}
+.profile-works-title{font-size:1.3rem;color:var(--primary);margin-bottom:16px}
+.profile-works-list{display:flex;flex-direction:column;gap:12px}
+
+.profile-work-card{background:#fff;border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);transition:all .25s}
+.profile-work-card:hover{box-shadow:var(--shadow-lg)}
+.profile-work-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.profile-work-title{font-size:1.05rem;font-weight:600;color:var(--primary)}
+.profile-work-style{font-size:.75rem;color:var(--text-light);background:var(--cream);padding:2px 10px;border-radius:100px}
+.profile-work-content{font-size:.88rem;color:var(--text-dark);line-height:1.8;white-space:pre-line;margin-bottom:8px}
+.profile-work-meta{display:flex;gap:16px;font-size:.78rem;color:var(--text-light)}
+
+/* Dark mode */
+body[data-theme="dark"] .profile-section{background:var(--cream)}
+body[data-theme="dark"] .profile-header,
+body[data-theme="dark"] .profile-edit-panel,
+body[data-theme="dark"] .profile-work-card,
+body[data-theme="dark"] .profile-login-prompt{background:var(--warm-cream)}
+body[data-theme="dark"] .profile-username{color:var(--primary)}
+body[data-theme="dark"] .profile-work-title{color:var(--primary)}
+body[data-theme="dark"] .profile-work-content{color:#d0d0d0}
+
+/* ================================================================
+   登录/注册页面 Login
+   ================================================================ */
+.login-section{padding:calc(var(--nav-height) + 40px) 20px 80px;background:var(--cream);min-height:100vh}
+.login-container{max-width:460px;margin:0 auto}
+.login-card{background:#fff;border-radius:var(--radius-lg);padding:36px 32px;box-shadow:var(--shadow-lg);margin-bottom:20px}
+.login-card-header{text-align:center;margin-bottom:24px}
+.login-card-header h2{font-size:1.6rem;color:var(--primary);margin-bottom:4px}
+.login-card-header p{font-size:.85rem;color:var(--text-light)}
+.login-label{display:block;font-size:.82rem;font-weight:600;color:var(--text-dark);margin-bottom:4px}
+.login-input{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;font-family:var(--font-ui);outline:none;transition:border .2s;background:var(--cream)}
+.login-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(44,62,45,.06)}
+.login-btn{width:100%;padding:14px;margin-top:20px;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;font-family:var(--font-ui);transition:all .25s}
+.login-btn-primary{background:var(--primary);color:#fff}
+.login-btn-primary:hover{background:var(--secondary);transform:translateY(-1px)}
+.login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.login-msg{text-align:center;margin-top:12px;font-size:.85rem;color:#c0392b;min-height:20px}
+.login-switch{text-align:center;margin-top:16px;font-size:.85rem;color:var(--text-light)}
+.login-switch a{color:var(--accent);font-weight:600;text-decoration:none}
+.login-switch a:hover{text-decoration:underline}
+
+body[data-theme="dark"] .login-card{background:var(--warm-cream)}
+body[data-theme="dark"] .login-card-header h2{color:var(--primary)}
+body[data-theme="dark"] .login-label{color:#e0e0e0}
+body[data-theme="dark"] .login-input{background:var(--cream);border-color:rgba(255,255,255,.1);color:#e0e0e0}
+body[data-theme="dark"] .login-input:focus{border-color:var(--primary)}
+
+@media(max-width:480px){
+  .login-card{padding:24px 20px}
+}
+
+/* Profile Responsive */
+@media(max-width:768px){
+  .profile-header{flex-direction:column;align-items:center;text-align:center}
+  .profile-stats{justify-content:center}
+}

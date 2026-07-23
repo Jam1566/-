@@ -1,0 +1,12 @@
+# 诂论 Gulun — robots.txt
+# https://gulun.cloud
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Sitemap 位置
+Sitemap: https://gulun.cloud/sitemap.xml
+
+# Crawl-delay（搜索引擎抓取间隔，单位秒）
+Crawl-delay: 5
