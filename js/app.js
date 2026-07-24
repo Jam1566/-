@@ -85,6 +85,7 @@ const LAZY_ROUTES = {
   'terms':            ['renderTerms',           'js/legal.js'],
   'login':            ['renderLogin',           'js/login.js'],
   'profile':          ['renderProfile',         'js/profile.js'],
+  'video-share':      ['renderVideoShare',      'js/video-share.js'],
 };
 
 const loadedScripts = {};
@@ -983,6 +984,7 @@ function Nav(active) {
         <li><a href="#poetry-history" class="${active==='poetry-history'?'active':''}">📚 诗词源流</a></li>
         <li><a href="#modern-poetry" class="${active==='modern-poetry'?'active':''}">🎵 诗律新声</a></li>
         <li><a href="#community" class="${active==='community'?'active':''}">💬 诗词社区</a></li>
+        <li><a href="#video-share" class="${active==='video-share'?'active':''}">🎬 视频分享</a></li>
         <li><a href="#login" class="${active==='login'?'active':''}">🔑 登录</a></li>
         <li><a href="#profile" class="${active==='profile'?'active':''}" id="nav-profile-link" style="color:var(--accent);font-weight:600">👤 个人空间</a></li>
         <li><a href="#about" class="${active==='about'?'active':''}">📖 关于诂论</a></li>

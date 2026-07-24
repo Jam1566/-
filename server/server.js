@@ -6,13 +6,43 @@ const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { db, stmts, listPoems } = require('./db');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const { db, stmts, listPoems, listVideos } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'gulun_poetry_community_secret_2026';
 const TOKEN_EXPIRY = '7d';
 const BCRYPT_ROUNDS = 10;
+
+// ============ Multer 视频上传配置 ============
+const UPLOADS_DIR = path.join(__dirname, '..', 'uploads', 'videos');
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+const videoStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname) || '.mp4';
+    cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + ext);
+  }
+});
+
+const upload = multer({
+  storage: videoStorage,
+  limits: { fileSize: 100 * 1024 * 1024 }, // 100MB
+  fileFilter: (req, file, cb) => {
+    const allowed = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('仅支持 MP4 / WebM / OGG / MOV 视频格式'));
+    }
+  }
+});
 
 // ============ 配置 CORS ============
 const ALLOWED_ORIGINS = process.env.CORS_ORIGIN
@@ -23,6 +53,9 @@ app.use(cors({ origin: ALLOWED_ORIGINS }));
 
 // ============ 限制请求体大小 ============
 app.use(express.json({ limit: '100kb' }));
+
+// ============ 静态文件服务（上传的视频） ============
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // ============ 请求日志 ============
 app.use((req, res, next) => {
@@ -373,6 +406,117 @@ app.delete('/api/comments/:id', authRequired, (req, res) => {
     res.json({ message: '已删除' });
   } catch (e) {
     console.error('删除评论错误:', e.message);
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+});
+
+// ============ 视频 API ============
+
+// 视频列表
+app.get('/api/videos', (req, res) => {
+  try {
+    const sort = ALLOWED_SORTS.includes(req.query.sort) ? req.query.sort : 'newest';
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(Math.max(1, parseInt(req.query.limit) || 12), 50);
+    const offset = (page - 1) * limit;
+    const videos = listVideos(sort, limit, offset);
+    const total = db.prepare('SELECT COUNT(*) AS count FROM videos').get().count;
+    res.json({ videos, page, limit, total, totalPages: Math.ceil(total / limit), hasMore: offset + limit < total });
+  } catch (e) {
+    console.error('获取视频列表错误:', e.message);
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+});
+
+// 我的视频
+app.get('/api/videos/mine', authRequired, (req, res) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = 12;
+    const offset = (page - 1) * limit;
+    const videos = stmts.getUserVideos.all(req.user.id, limit, offset);
+    res.json({ videos, page });
+  } catch (e) {
+    console.error('获取我的视频错误:', e.message);
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+});
+
+// 视频详情
+app.get('/api/videos/:id', optionalAuth, (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ error: '无效的视频ID' });
+    const video = stmts.getVideoById.get(id);
+    if (!video) return res.status(404).json({ error: '视频不存在' });
+    res.json({ video });
+  } catch (e) {
+    console.error('获取视频详情错误:', e.message);
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+});
+
+// 上传视频
+app.post('/api/videos/upload', authRequired, rateLimit(5, 60000), (req, res) => {
+  upload.single('video')(req, res, (err) => {
+    if (err) {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ error: '视频文件不能超过100MB' });
+        return res.status(400).json({ error: '上传失败：' + err.message });
+      }
+      return res.status(400).json({ error: err.message });
+    }
+    try {
+      const title = sanitize(req.body.title);
+      const description = sanitize(req.body.description || '');
+      if (!req.file) return res.status(400).json({ error: '请选择视频文件' });
+      if (!title) return res.status(400).json({ error: '请输入视频标题' });
+      if (title.length > 100) return res.status(400).json({ error: '标题最多100字' });
+      if (description.length > 1000) return res.status(400).json({ error: '描述最多1000字' });
+      const result = stmts.createVideo.run(req.user.id, title, description, req.file.filename, req.file.originalname, req.file.size);
+      res.json({ id: result.lastInsertRowid, filename: req.file.filename, message: '视频上传成功！' });
+    } catch (e) {
+      console.error('上传视频错误:', e.message);
+      // 清理已上传的文件
+      if (req.file && req.file.path) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
+      res.status(500).json({ error: '服务器内部错误' });
+    }
+  });
+});
+
+// 删除视频
+app.delete('/api/videos/:id', authRequired, (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ error: '无效的视频ID' });
+    const video = stmts.getVideoById.get(id);
+    if (!video) return res.status(404).json({ error: '视频不存在' });
+    if (video.user_id !== req.user.id) return res.status(403).json({ error: '只能删除自己的视频' });
+    // 删除文件
+    const filepath = path.join(UPLOADS_DIR, video.filename);
+    try { fs.unlinkSync(filepath); } catch (_) {}
+    stmts.deleteVideo.run(id, req.user.id);
+    res.json({ message: '已删除' });
+  } catch (e) {
+    console.error('删除视频错误:', e.message);
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+});
+
+// 点赞视频
+app.post('/api/videos/:id/like', authRequired, (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ error: '无效的视频ID' });
+    const video = stmts.getVideoById.get(id);
+    if (!video) return res.status(404).json({ error: '视频不存在' });
+    stmts.likeVideo.run(id);
+    const updated = stmts.getVideoById.get(id);
+    res.json({ likes: updated.likes });
+  } catch (e) {
+    console.error('点赞视频错误:', e.message);
     res.status(500).json({ error: '服务器内部错误' });
   }
 });

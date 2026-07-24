@@ -60,6 +60,19 @@ db.exec(`
     active INTEGER DEFAULT 1,
     created_at TEXT DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS videos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    filename TEXT NOT NULL,
+    original_name TEXT NOT NULL,
+    file_size INTEGER DEFAULT 0,
+    likes INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
 `);
 
 // 兼容旧数据库
@@ -73,6 +86,8 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_votes_poem_id ON votes(poem_id);
   CREATE INDEX IF NOT EXISTS idx_comments_poem_id ON comments(poem_id);
   CREATE INDEX IF NOT EXISTS idx_comments_created_at ON comments(created_at);
+  CREATE INDEX IF NOT EXISTS idx_videos_created_at ON videos(created_at);
+  CREATE INDEX IF NOT EXISTS idx_videos_user_id ON videos(user_id);
 `);
 
 // 兼容旧数据库：补充 email 列
@@ -123,6 +138,23 @@ const stmts = {
   subscribe: db.prepare('INSERT OR IGNORE INTO subscribers (email) VALUES (?)'),
   unsubscribe: db.prepare('UPDATE subscribers SET active = 0 WHERE email = ?'),
   getActiveSubscribers: db.prepare('SELECT email FROM subscribers WHERE active = 1'),
+
+  // 视频
+  createVideo: db.prepare('INSERT INTO videos (user_id, title, description, filename, original_name, file_size) VALUES (?, ?, ?, ?, ?, ?)'),
+  getVideoById: db.prepare(`
+    SELECT v.*, u.username AS author_name
+    FROM videos v JOIN users u ON v.user_id = u.id
+    WHERE v.id = ?
+  `),
+  deleteVideo: db.prepare('DELETE FROM videos WHERE id = ? AND user_id = ?'),
+  getUserVideos: db.prepare(`
+    SELECT v.*, u.username AS author_name
+    FROM videos v JOIN users u ON v.user_id = u.id
+    WHERE v.user_id = ?
+    ORDER BY v.created_at DESC
+    LIMIT ? OFFSET ?
+  `),
+  likeVideo: db.prepare('UPDATE videos SET likes = likes + 1 WHERE id = ?'),
 };
 
 // ============ 列表查询（动态排序） ============
@@ -151,4 +183,22 @@ function listPoems(sort, limit, offset) {
   return rows;
 }
 
-module.exports = { db, stmts, listPoems };
+function listVideos(sort, limit, offset) {
+  const safeSort = ALLOWED_SORTS.includes(sort) ? sort : 'newest';
+  const sortMap = {
+    newest:  'ORDER BY v.created_at DESC',
+    oldest:  'ORDER BY v.created_at ASC',
+    popular: 'ORDER BY v.likes DESC, v.created_at DESC',
+  };
+  const orderClause = sortMap[safeSort];
+
+  return db.prepare(`
+    SELECT v.*, u.username AS author_name
+    FROM videos v
+    JOIN users u ON v.user_id = u.id
+    ${orderClause}
+    LIMIT ? OFFSET ?
+  `).all(limit, offset);
+}
+
+module.exports = { db, stmts, listPoems, listVideos };
