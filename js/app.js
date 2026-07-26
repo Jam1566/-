@@ -65,6 +65,28 @@ function initBackToTop() {
   });
 }
 
+/* ========== Reading Progress Bar ========== */
+function initReadingProgress() {
+  var bar = document.createElement('div');
+  bar.className = 'reading-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  var ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+        bar.style.width = progress + '%';
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+}
+
 /* ========== Route ========== */
 /* 懒加载映射：hash → [renderFn, scriptFile] */
 const LAZY_ROUTES = {
@@ -518,22 +540,25 @@ async function renderPoetCardsByDynasty(container, dynasty) {
 
     var grid = document.createElement('div');
     grid.className = 'poems-grid';
-    // 每位诗人最多显示50首
+    // 每位诗人最多显示50首 — 先用字符串累积再一次性设置 innerHTML
     var displayPoems = poetPoems.slice(0, 50);
-    displayPoems.forEach(function(p, pi) {
+    var gridHTML = '';
+    for (var pi = 0; pi < displayPoems.length; pi++) {
+      var p = displayPoems[pi];
       var firstLine = (p.original || '').split('\n')[0];
       if (firstLine.length > 30) firstLine = firstLine.substring(0, 30) + '...';
-      grid.innerHTML += ''
+      gridHTML += ''
         + '<div class="poem-mini" data-seal="' + (p.poet || '诗').charAt(0) + '" data-magnetic="4" data-reveal="up" data-reveal-delay="' + (pi * 30) + '" onclick="location.hash=\'#poem/' + (p.id || p.i) + '\'">'
         + '<div class="poem-mini-title">' + (p.title || p.t || '') + '</div>'
         + '<div class="poem-mini-title-en">' + (p.titleEn || '') + '</div>'
         + '<div class="poem-mini-line">' + firstLine + '</div>'
         + '<div class="poem-mini-view">阅读赏析 →</div>'
         + '</div>';
-    });
-    if (poetPoems.length > 50) {
-      grid.innerHTML += '<div class="poem-mini" style="display:flex;align-items:center;justify-content:center;color:var(--text-light);font-size:.85rem">... 还有 ' + (poetPoems.length - 50) + ' 首</div>';
     }
+    if (poetPoems.length > 50) {
+      gridHTML += '<div class="poem-mini" style="display:flex;align-items:center;justify-content:center;color:var(--text-light);font-size:.85rem">... 还有 ' + (poetPoems.length - 50) + ' 首</div>';
+    }
+    grid.innerHTML = gridHTML;
     card.appendChild(grid);
     container.appendChild(card);
   });
@@ -1021,6 +1046,8 @@ function Nav(active) {
 }
 
 /* ========== Nav Search ========== */
+var _searchController = null; // AbortController for cancelling in-flight searches
+
 function initNavSearch() {
   var input = document.getElementById('nav-search-input');
   var clearBtn = document.getElementById('nav-search-clear');
@@ -1029,15 +1056,18 @@ function initNavSearch() {
   var debounceTimer;
   input.addEventListener('input', function() {
     clearTimeout(debounceTimer);
+    // 取消上一次未完成的搜索
+    if (_searchController) { _searchController.abort(); _searchController = null; }
     debounceTimer = setTimeout(function() {
       try {
         var query = input.value.trim().toLowerCase();
         document.querySelectorAll('.dynasty-filter').forEach(function(b) { b.classList.remove('active'); });
         var firstDynBtn = document.querySelector('.dynasty-filter');
         if (firstDynBtn) firstDynBtn.classList.add('active');
+        _searchController = new AbortController();
         filterPoetCards(query);
       } catch(e) { console.warn('Search input error:', e); }
-    }, 200);
+    }, 300);
   });
 
   if (clearBtn) {
@@ -1160,19 +1190,22 @@ async function filterPoetCards(query) {
 
     var grid = document.createElement('div');
     grid.className = 'poems-grid';
-    poems.forEach(function(p, pi) {
+    var gridHTML = '';
+    for (var pi = 0; pi < poems.length; pi++) {
+      var p = poems[pi];
       var poemId = p.id || p.i;
       var poemTitle = p.title || p.t || '';
       var poemFirstLine = (p.original || '').split('\n')[0] || '';
       if (poemFirstLine.length > 30) poemFirstLine = poemFirstLine.substring(0, 30) + '...';
-      grid.innerHTML += ''
+      gridHTML += ''
         + '<div class="poem-mini" data-seal="' + poetName.charAt(0) + '" data-magnetic="4" data-reveal="up" data-reveal-delay="' + (pi * 30) + '" onclick="location.hash=\'#poem/' + poemId + '\'">'
         + '<div class="poem-mini-title">' + (query ? highlight(poemTitle, query) : poemTitle) + '</div>'
         + '<div class="poem-mini-title-en">' + (p.titleEn || '') + '</div>'
         + '<div class="poem-mini-line">' + (query ? highlight(poemFirstLine, query) : poemFirstLine) + '</div>'
         + '<div class="poem-mini-view">阅读赏析 →</div>'
         + '</div>';
-    });
+    }
+    grid.innerHTML = gridHTML;
 
     card.appendChild(grid);
     poetCards.appendChild(card);
@@ -1280,6 +1313,9 @@ document.addEventListener('DOMContentLoaded', function() {
   // 初始化返回顶部按钮
   initBackToTop();
 
+  // 初始化阅读进度条
+  initReadingProgress();
+
   // 初始化滚动渐入动画
   initScrollReveal();
 
@@ -1312,9 +1348,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
   document.body.appendChild(overlay);
 
-  // Esc key
-  document.addEventListener('keydown', e => {
+  // 全局键盘快捷键
+  document.addEventListener('keydown', function(e) {
+    // Esc — 关闭弹窗
     if (e.key === 'Escape') closeModal();
+    // / — 聚焦搜索框（不在输入框中时）
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey) {
+      var activeEl = document.activeElement;
+      if (!activeEl || activeEl.tagName === 'BODY' || activeEl === document.body) {
+        e.preventDefault();
+        var searchInput = document.getElementById('nav-search-input');
+        if (searchInput) { searchInput.focus(); searchInput.select(); }
+      }
+    }
   });
 
   Router.init();
@@ -1384,6 +1430,35 @@ window.Gulun = {
   Nav: Nav,
   Footer: Footer,
   ce: ce,
+
+  // Three.js 全局共享加载器（去重，支持多模块调用）
+  _threeLoading: false,
+  _threeLoaded: false,
+  _threeCallbacks: [],
+  loadThreeJS: function(callback) {
+    if (window.Gulun._threeLoaded && typeof THREE !== 'undefined') {
+      callback(); return;
+    }
+    window.Gulun._threeCallbacks.push(callback);
+    if (window.Gulun._threeLoading) return; // 正在加载中，等加载完统一回调
+    window.Gulun._threeLoading = true;
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/three@0.150.0/build/three.min.js';
+    script.async = true;
+    script.onload = function() {
+      window.Gulun._threeLoaded = true;
+      window.Gulun._threeLoading = false;
+      var cbs = window.Gulun._threeCallbacks;
+      window.Gulun._threeCallbacks = [];
+      cbs.forEach(function(cb) { cb(); });
+    };
+    script.onerror = function() {
+      console.warn('Three.js 加载失败，3D 功能不可用');
+      window.Gulun._threeLoading = false;
+      window.Gulun._threeCallbacks = [];
+    };
+    document.head.appendChild(script);
+  },
 
   // HTML 转义
   escHtml: function(str) {

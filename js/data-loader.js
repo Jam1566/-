@@ -65,17 +65,47 @@ function loadIndex() {
 }
 
 /* ================================================================
-   搜索（在索引中）
+   搜索（在索引中，支持拼音首字母）
    ================================================================ */
+/* 拼音首字母映射（常见诗人姓氏 + 朝代） */
+var PINYIN_INITIALS = {
+  '李白':'lb','杜甫':'df','白居易':'bjy','王维':'ww','孟浩然':'mhr',
+  '苏轼':'ss','李清照':'lqz','陆游':'ly','辛弃疾':'xqj','陶渊明':'tym',
+  '屈原':'qy','杜牧':'dm','李商隐':'lsy','王安石':'was','欧阳修':'oyx',
+  '柳宗元':'lzy','韩愈':'hy','刘禹锡':'lyx','王昌龄':'wcl','王之涣':'wzh',
+  '李贺':'lh','贾岛':'jd','孟郊':'mj','韦应物':'wyw','刘长卿':'lzq',
+  '秦观':'qg','周邦彦':'zby','姜夔':'jk','晏殊':'ys','柳永':'ly2',
+  '范仲淹':'fzy','岳飞':'yf','文天祥':'wtx','杨万里':'ywl','范成大':'fcd',
+  '谢灵运':'xly','鲍照':'bz','庾信':'yx','陈子昂':'cza','王勃':'wb',
+  '骆宾王':'lbw','卢照邻':'lzl','贺知章':'hzz','张九龄':'zjl','王翰':'wh',
+  '崔颢':'ch','高适':'gs','岑参':'cs','元稹':'yz','温庭筠':'wty',
+  '韦庄':'wz','皮日休':'prx','罗隐':'ly3','寒山':'hs','王建':'wj',
+  '张继':'zj','刘翰':'lh2','林则徐':'lzx','郑板桥':'zbq','王冕':'wm',
+  '黄庭坚':'htj','卢仝':'lt','郭震':'gz','李群玉':'lqy','曹操':'cc',
+  '曹植':'cz','曹丕':'cp','阮籍':'rj','嵇康':'jk2',
+  '唐':'t','宋':'s','元':'y','明':'m','清':'q','汉':'h',
+  '先秦':'xq','东晋':'dj','三国·魏':'sgw','北朝':'bc','魏晋':'wj2','五代':'wd'
+};
+
+function _pinyinMatch(text, query) {
+  if (!text || !query) return false;
+  // 精确中文匹配
+  if (text.toLowerCase().indexOf(query) !== -1) return true;
+  // 拼音首字母匹配
+  var initials = PINYIN_INITIALS[text];
+  if (initials && initials.indexOf(query) !== -1) return true;
+  return false;
+}
+
 function searchIndex(query) {
   if (!_index || !_index.length) return [];
   var q = query.toLowerCase().trim();
   if (!q) return [];
 
   return _index.filter(function(p) {
-    return (p.t && p.t.toLowerCase().indexOf(q) !== -1)
-        || (p.p && p.p.toLowerCase().indexOf(q) !== -1)
-        || (p.d && p.d.toLowerCase().indexOf(q) !== -1);
+    return _pinyinMatch(p.t || '', q)
+        || _pinyinMatch(p.p || '', q)
+        || _pinyinMatch(p.d || '', q);
   });
 }
 

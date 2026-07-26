@@ -62,11 +62,6 @@ html.lenis, html.lenis body {
 }
 
 /* ====== 滚动渐入动画（增强版） ====== */
-.reveal{will-change:transform,opacity}
-.reveal-up.revealed{animation:revealUp .6s cubic-bezier(.25,.46,.45,.94) both}
-.reveal-scale.revealed{animation:revealScale .5s cubic-bezier(.25,.46,.45,.94) both}
-
-/* data-reveal 属性驱动的新动画系统 */
 [data-reveal] {
   opacity: 0;
   transition: opacity 0.7s cubic-bezier(.25,.46,.45,.94), transform 0.7s cubic-bezier(.25,.46,.45,.94);
@@ -110,6 +105,25 @@ html.lenis, html.lenis body {
 [data-float] {
   transition: transform 0.2s ease-out;
 }
+
+/* ====== 阅读进度条 ====== */
+.reading-progress{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+  z-index:10000;width:0;transition:width .1s linear;
+  border-radius:0 2px 2px 0;pointer-events:none
+}
+
+/* ====== 骨架加载卡片 ====== */
+.skeleton-card{
+  background:var(--cream);border-radius:var(--radius);padding:32px 28px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border-light);
+  animation:skeleton-pulse 1.5s ease-in-out infinite
+}
+@keyframes skeleton-pulse{0%,100%{opacity:.5}50%{opacity:.8}}
+.skeleton-line{height:14px;background:var(--border);border-radius:7px;margin-bottom:10px}
+.skeleton-title{height:22px;width:45%;margin-bottom:16px;background:var(--border);border-radius:11px}
+
 body{
   font-family:var(--font-display);
   background:var(--cream);color:var(--text-dark);
@@ -362,7 +376,8 @@ body{
 /* Poet card layout (left poet info, right poems grid) */
 .poet-card{
   display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start;
-  padding:40px 0;border-top:1px solid var(--border)
+  padding:40px 0;border-top:1px solid var(--border);
+  content-visibility:auto;contain-intrinsic-size:auto 500px
 }
 .poet-card:first-child{border-top:none}
 .poet-info-sticky{position:sticky;top:calc(var(--nav-height) + 20px)}
@@ -1625,14 +1640,6 @@ body[data-theme="dark"] .dynasty-filter{border-color:var(--gold);color:var(--acc
 body[data-theme="dark"] .dynasty-filter:hover{background:rgba(196,163,90,.12);border-color:var(--accent)}
 body[data-theme="dark"] .dynasty-filter.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 body[data-theme="dark"] .poet-filter{background:var(--warm-cream);border-color:rgba(255,255,255,.12);color:var(--text-light)}
-body[data-theme="dark"] .footer{background:linear-gradient(180deg,var(--cream) 0%,var(--warm-cream) 8%,var(--text-dark) 25%,var(--text-dark) 100%)}
-body[data-theme="dark"] .nav-hamburger span{background:var(--primary)}
-body[data-theme="dark"] .nav-mobile-overlay.active{background:rgba(0,0,0,.6)}
-body[data-theme="dark"] .nav-links.active{background:rgba(22,33,62,.98);box-shadow:-4px 0 24px rgba(0,0,0,.5)}
-body[data-theme="dark"] .theme-toggle-btn{border-color:rgba(255,255,255,.2);color:var(--text-light)}
-body[data-theme="dark"] .theme-toggle-btn:hover{background:rgba(255,255,255,.08);border-color:var(--primary)}
-body[data-theme="dark"] .nav-immersion-link{color:var(--accent)!important;border-color:var(--accent)}
-body[data-theme="dark"] .nav-immersion-link:hover{background:var(--accent);color:#fff!important}
 body[data-theme="dark"] .poem-mini{background:var(--cream);border-color:rgba(255,255,255,.03);background-image:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(255,255,255,.012) 28px,rgba(255,255,255,.012) 29px)}
 body[data-theme="dark"] .poem-mini:hover{background:var(--warm-cream);border-color:var(--gold);box-shadow:0 1px 3px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.35)}
 body[data-theme="dark"] .poem-mini::after{border-color:rgba(196,163,90,.4);color:var(--gold)}
@@ -1738,13 +1745,14 @@ body[data-theme="dark"] .tts-btn:hover{border-color:var(--primary);color:var(--p
   /* Hamburger menu */
   .nav-hamburger{display:flex}
   .nav-links{
-    position:fixed;top:0;right:-280px;width:280px;height:100vh;
+    position:fixed;top:0;right:0;width:280px;height:100vh;
     background:rgba(250,248,245,0.98);flex-direction:column;gap:0;
     padding:calc(var(--nav-height) + 20px) 24px 20px;z-index:1000;
-    transition:right .3s ease;box-shadow:-4px 0 24px rgba(0,0,0,0.1);
+    transform:translateX(100%);transition:transform .3s ease;
+    box-shadow:-4px 0 24px rgba(0,0,0,0.1);
     overflow-y:auto
   }
-  .nav-links.active{right:0}
+  .nav-links.active{transform:translateX(0)}
   .nav-links a{
     display:block;padding:14px 0;font-size:.95rem;border-bottom:1px solid var(--border)
   }
@@ -2017,6 +2025,91 @@ body[data-theme="dark"] .error-section{background:var(--cream)}
 body[data-theme="dark"] .legal-block{background:var(--warm-cream);border-color:var(--border)}
 
 /* Print */
+/* ================================================================
+   苏轼 AI 对谈 Su Shi Chat
+   ================================================================ */
+.chat-section{padding:calc(var(--nav-height) + 20px) 20px 40px;background:var(--cream);min-height:100vh}
+.chat-container{max-width:720px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - var(--nav-height) - 60px);min-height:600px}
+
+/* Header */
+.chat-header{display:flex;align-items:center;gap:16px;padding:16px 20px;background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow);margin-bottom:12px;flex-shrink:0}
+.chat-poet-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#8B7355,#C4A35A);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.chat-poet-info{flex:1;min-width:0}
+.chat-poet-name{font-size:1.15rem;color:var(--primary);margin:0}
+.chat-poet-desc{font-size:.78rem;color:var(--text-light);margin:2px 0 0;font-family:var(--font-ui)}
+.chat-clear-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.chat-clear-btn:hover{border-color:#c0392b;color:#c0392b}
+
+/* Welcome */
+.chat-welcome{text-align:center;padding:40px 20px;background:#fff;border-radius:var(--radius-lg);margin-bottom:12px;box-shadow:var(--shadow);flex-shrink:0}
+.chat-welcome-text{font-size:1.3rem;color:var(--primary);font-style:italic;margin-bottom:12px;font-family:var(--font-display)}
+.chat-welcome-sub{font-size:.9rem;color:var(--text-light);line-height:1.8;margin-bottom:20px}
+.chat-welcome-hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chat-hint-btn{padding:8px 16px;border:1px solid var(--border);border-radius:100px;background:var(--cream);font-size:.82rem;color:var(--text-light);cursor:pointer;transition:all .2s;font-family:var(--font-ui)}
+.chat-hint-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--warm-cream)}
+
+/* Messages */
+.chat-messages{flex:1;overflow-y:auto;padding:8px 0;display:flex;flex-direction:column;gap:12px;min-height:0}
+.chat-bubble{display:flex;gap:10px;max-width:85%;animation:chatFadeIn .3s ease}
+@keyframes chatFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-bubble-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;background:var(--cream)}
+.chat-bubble-body{min-width:0}
+.chat-bubble-label{font-size:.7rem;color:var(--text-light);margin-bottom:3px;font-family:var(--font-ui)}
+.chat-bubble-text{font-size:.9rem;line-height:1.75;padding:12px 16px;border-radius:16px;word-break:break-word}
+/* 用户消息（右侧） */
+.chat-bubble.user{flex-direction:row-reverse;align-self:flex-end}
+.chat-bubble.user .chat-bubble-label{text-align:right}
+.chat-bubble.user .chat-bubble-text{background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.chat-bubble.user .chat-bubble-avatar{background:rgba(44,62,45,.12)}
+/* 苏轼消息（左侧） */
+.chat-bubble.su-shi{align-self:flex-start}
+.chat-bubble.su-shi .chat-bubble-text{background:#fff;color:var(--text-dark);border-bottom-left-radius:4px;box-shadow:var(--shadow-sm);position:relative}
+.chat-bubble.su-shi .chat-bubble-avatar{background:linear-gradient(135deg,#8B7355,#C4A35A)}
+
+/* Typing indicator */
+.chat-typing-dots{display:flex;gap:4px;padding:8px 16px}
+.chat-typing-dots span{width:8px;height:8px;border-radius:50%;background:var(--text-light);animation:typingBounce 1.2s infinite}
+.chat-typing-dots span:nth-child(2){animation-delay:.15s}
+.chat-typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-6px);opacity:1}}
+
+/* Mode bar */
+.chat-mode-bar{display:flex;gap:6px;justify-content:center;padding:8px 0;flex-shrink:0;overflow-x:auto}
+.chat-mode-btn{padding:6px 14px;border:1px solid var(--border);border-radius:100px;background:#fff;font-size:.78rem;color:var(--text-light);cursor:pointer;transition:all .2s;font-family:var(--font-ui);white-space:nowrap;flex-shrink:0}
+.chat-mode-btn:hover{border-color:var(--accent);color:var(--accent)}
+.chat-mode-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(139,115,85,.25)}
+
+/* Input area */
+.chat-input-area{display:flex;gap:8px;align-items:flex-end;padding:12px 0;flex-shrink:0}
+.chat-input{flex:1;padding:10px 16px;border:1px solid var(--border);border-radius:20px;font-size:.9rem;font-family:var(--font-ui);outline:none;resize:none;background:#fff;transition:border .2s;max-height:120px;line-height:1.5}
+.chat-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,115,85,.1)}
+.chat-input::placeholder{color:var(--text-light)}
+.chat-send-btn{padding:10px 24px;border:none;border-radius:20px;background:linear-gradient(135deg,var(--accent),#8B7355);color:#fff;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font-ui);flex-shrink:0;white-space:nowrap}
+.chat-send-btn:hover{box-shadow:0 4px 16px rgba(139,115,85,.3);transform:translateY(-1px)}
+.chat-send-btn:active{transform:scale(.96)}
+
+/* API hint */
+.chat-api-hint{font-size:.72rem;text-align:center;margin-top:4px;color:var(--text-light);font-family:var(--font-ui)}
+.chat-api-hint a{color:var(--accent)}
+
+/* Dark mode */
+body[data-theme="dark"] .chat-section{background:var(--cream)}
+body[data-theme="dark"] .chat-header,
+body[data-theme="dark"] .chat-welcome{background:var(--warm-cream)}
+body[data-theme="dark"] .chat-bubble.su-shi .chat-bubble-text{background:var(--warm-cream);color:var(--text-dark)}
+body[data-theme="dark"] .chat-input{background:var(--warm-cream);border-color:rgba(255,255,255,.1);color:var(--text-dark)}
+body[data-theme="dark"] .chat-mode-btn{background:var(--warm-cream);border-color:rgba(255,255,255,.1)}
+body[data-theme="dark"] .chat-hint-btn{background:var(--warm-cream);border-color:rgba(255,255,255,.08)}
+body[data-theme="dark"] .chat-clear-btn{background:var(--warm-cream)}
+
+/* Responsive */
+@media(max-width:640px){
+  .chat-bubble{max-width:92%}
+  .chat-mode-btn{font-size:.72rem;padding:5px 10px}
+  .chat-header{padding:12px 14px}
+  .chat-poet-desc{font-size:.7rem}
+}
+
 @media print{.nav,.modal-overlay{display:none!important}}
 
 /* ================================================================

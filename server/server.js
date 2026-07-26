@@ -1,12 +1,22 @@
 /**
- * 诂论 Gulun — 诗词社区 API 服务器
- * 优化版：安全加固 + 异步处理 + 速率限制 + 输入校验
+ * 诂论 Gulun — 诗词社区 API 服务器（增强版）
+ *
+ * 参考 GitHub 开源项目:
+ * - helmet (helmetjs/helmet) — 安全 HTTP 头
+ * - compression (expressjs/compression) — gzip 压缩
+ * - pino (pinojs/pino) — 结构化高性能日志
+ * - express-rate-limit (express-rate-limit/express-rate-limit) — 健壮限流
+ * - nodemailer (nodemailer/nodemailer) — 邮件发送
  */
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const compression = require('compression');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
+const rateLimit = require('express-rate-limit');
+const nodemailer = require('nodemailer');
 const path = require('path');
 const fs = require('fs');
 const { db, stmts, listPoems, listVideos } = require('./db');
@@ -17,44 +27,36 @@ const JWT_SECRET = process.env.JWT_SECRET || 'gulun_poetry_community_secret_2026
 const TOKEN_EXPIRY = '7d';
 const BCRYPT_ROUNDS = 10;
 
-// ============ Multer 视频上传配置 ============
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads', 'videos');
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-}
-
-const videoStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname) || '.mp4';
-    cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + ext);
-  }
+// ============ 结构化日志 (pino) ============
+const logger = require('pino')({
+  level: process.env.LOG_LEVEL || 'info',
+  transport: process.env.NODE_ENV !== 'production'
+    ? { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss' } }
+    : undefined
 });
 
-const upload = multer({
-  storage: videoStorage,
-  limits: { fileSize: 100 * 1024 * 1024 }, // 100MB
-  fileFilter: (req, file, cb) => {
-    const allowed = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
-    if (allowed.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error('仅支持 MP4 / WebM / OGG / MOV 视频格式'));
-    }
-  }
-});
+// ============ 安全头 (helmet) ============
+app.use(helmet({
+  contentSecurityPolicy: false, // SPA 内联脚本较多，暂关闭 CSP
+  crossOriginEmbedderPolicy: false,
+}));
 
-// ============ 配置 CORS ============
+// ============ 压缩 (compression) — gzip 所有 JSON/文本响应 ============
+app.use(compression({
+  level: 6,
+  threshold: 1024, // 小于1KB不压缩
+}));
+
+// ============ CORS ============
 const ALLOWED_ORIGINS = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',')
-  : true; // 开发阶段允许所有来源，生产环境应设置 CORS_ORIGIN 环境变量
-
+  : true;
 app.use(cors({ origin: ALLOWED_ORIGINS }));
 
-// ============ 限制请求体大小 ============
+// ============ 请求体限制 ============
 app.use(express.json({ limit: '100kb' }));
 
-// ============ 静态文件服务（上传的视频） ============
+// ============ 静态文件服务 ============
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // ============ 请求日志 ============
@@ -62,52 +64,45 @@ app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
     const ms = Date.now() - start;
-    if (process.env.NODE_ENV !== 'production' || res.statusCode >= 400) {
-      console.log(`${req.method} ${req.path} ${res.statusCode} ${ms}ms`);
+    if (res.statusCode >= 400) {
+      logger.warn({ method: req.method, path: req.path, status: res.statusCode, ms }, 'request completed');
+    } else if (process.env.NODE_ENV !== 'production') {
+      logger.info({ method: req.method, path: req.path, status: res.statusCode, ms }, 'request');
     }
   });
   next();
 });
 
-// ============ 简易速率限制（按 IP） ============
-const rateLimitMap = new Map();
-const RATE_LIMIT_MAX_ENTRIES = 10000; // 防止 Map 无限制增长
-function rateLimit(maxRequests, windowMs) {
-  return (req, res, next) => {
-    const ip = req.ip || req.connection.remoteAddress;
-    const now = Date.now();
-    if (!rateLimitMap.has(ip)) {
-      // 防止 Map 过大导致内存泄漏
-      if (rateLimitMap.size >= RATE_LIMIT_MAX_ENTRIES) {
-        const oldestKey = rateLimitMap.keys().next().value;
-        rateLimitMap.delete(oldestKey);
-      }
-      rateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
-      return next();
-    }
-    const entry = rateLimitMap.get(ip);
-    if (now > entry.resetAt) {
-      entry.count = 1;
-      entry.resetAt = now + windowMs;
-      return next();
-    }
-    entry.count++;
-    if (entry.count > maxRequests) {
-      return res.status(429).json({ error: '请求过于频繁，请稍后再试' });
-    }
-    next();
-  };
-}
-// 每60秒清理过期条目（unref 确保不会阻止进程退出）
-const rateLimitCleanup = setInterval(() => {
-  const now = Date.now();
-  for (const [key, val] of rateLimitMap) {
-    if (now > val.resetAt) rateLimitMap.delete(key);
-  }
-}, 60000);
-if (rateLimitCleanup.unref) rateLimitCleanup.unref();
+// ============ 速率限制 (express-rate-limit) ============
+const generalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '请求过于频繁，请稍后再试' },
+  keyGenerator: (req) => req.ip || req.connection.remoteAddress,
+});
 
-// ============ 输入净化工具 ============
+const authLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '操作过于频繁，请稍后再试' },
+});
+
+const postLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: '发表过于频繁，请稍后再试' },
+});
+
+// 全局应用一般限流
+app.use('/api/', generalLimiter);
+
+// ============ 输入净化 ============
 function sanitize(str) {
   if (typeof str !== 'string') return '';
   return str.trim().slice(0, 5000);
@@ -119,7 +114,6 @@ function validateLen(str, min, max) {
   return len >= min && len <= max;
 }
 
-// 允许的排序方式白名单
 const ALLOWED_SORTS = ['newest', 'oldest', 'popular'];
 
 // ============ 认证中间件 ============
@@ -137,7 +131,6 @@ function authRequired(req, res, next) {
   }
 }
 
-// 可选认证（不强制，但已登录用户可获取更多信息）
 function optionalAuth(req, res, next) {
   const header = req.headers.authorization;
   if (header && header.startsWith('Bearer ')) {
@@ -149,8 +142,69 @@ function optionalAuth(req, res, next) {
   next();
 }
 
+// ============ 邮件发送器 (nodemailer) ============
+let mailTransporter = null;
+if (process.env.SMTP_HOST) {
+  mailTransporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: process.env.SMTP_SECURE === 'true',
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+  logger.info('邮件服务已配置: ' + process.env.SMTP_HOST);
+} else {
+  logger.warn('未配置 SMTP，邮件功能不可用。设置 SMTP_HOST 环境变量启用。');
+}
+
+async function sendEmail(to, subject, html) {
+  if (!mailTransporter) {
+    logger.warn('邮件未发送（SMTP未配置）: ' + to);
+    return false;
+  }
+  try {
+    await mailTransporter.sendMail({
+      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      to,
+      subject,
+      html,
+    });
+    logger.info('邮件已发送: ' + to);
+    return true;
+  } catch (e) {
+    logger.error('邮件发送失败: ' + e.message);
+    return false;
+  }
+}
+
+// ============ Multer 视频上传 ============
+const UPLOADS_DIR = path.join(__dirname, '..', 'uploads', 'videos');
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+const videoStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname) || '.mp4';
+    cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + ext);
+  }
+});
+
+const upload = multer({
+  storage: videoStorage,
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+    if (allowed.includes(file.mimetype)) { cb(null, true); }
+    else { cb(new Error('仅支持 MP4 / WebM / OGG / MOV 视频格式')); }
+  }
+});
+
 // ============ 用户 API ============
-app.post('/api/auth/register', rateLimit(10, 60000), async (req, res) => {
+app.post('/api/auth/register', authLimiter, async (req, res) => {
   try {
     const { username, email, password } = req.body;
     if (!username || !email || !password || username.length < 2 || password.length < 4) {
@@ -159,49 +213,47 @@ app.post('/api/auth/register', rateLimit(10, 60000), async (req, res) => {
     if (username.length > 20 || email.length > 100) {
       return res.status(400).json({ error: '用户名最多20字，邮箱最多100字符' });
     }
-    if (password.length > 128) {
-      return res.status(400).json({ error: '密码最多128位' });
-    }
+    if (password.length > 128) return res.status(400).json({ error: '密码最多128位' });
     if (!/^[\w一-鿿]{2,20}$/.test(username)) {
       return res.status(400).json({ error: '用户名只能包含中英文、数字和下划线' });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: '请输入有效的邮箱地址' });
     }
-    // 检查邮箱唯一性
+
     const existingEmail = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-    if (existingEmail) {
-      return res.status(409).json({ error: '该邮箱已被注册' });
-    }
+    if (existingEmail) return res.status(409).json({ error: '该邮箱已被注册' });
+
     const existing = stmts.getUserByUsername.get(username, username);
-    if (existing) {
-      return res.status(409).json({ error: '用户名已被使用' });
-    }
+    if (existing) return res.status(409).json({ error: '用户名已被使用' });
+
     const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const result = stmts.createUser.run(username, email, hash, '');
     const token = jwt.sign({ id: result.lastInsertRowid, username, email }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+
+    logger.info({ username, email }, '新用户注册');
     res.json({ token, user: { id: result.lastInsertRowid, username, email } });
   } catch (e) {
-    console.error('注册错误:', e.message);
+    logger.error({ err: e.message }, '注册错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-app.post('/api/auth/login', rateLimit(20, 60000), async (req, res) => {
+app.post('/api/auth/login', authLimiter, async (req, res) => {
   try {
     const { login, password } = req.body;
     if (!login || !password) {
       return res.status(400).json({ error: '请输入邮箱/用户名和密码' });
     }
-    // 支持邮箱或用户名登录
     const user = stmts.getUserByUsername.get(login, login);
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return res.status(401).json({ error: '邮箱/用户名或密码错误' });
     }
     const token = jwt.sign({ id: user.id, username: user.username, email: user.email }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+    logger.info({ username: user.username }, '用户登录');
     res.json({ token, user: { id: user.id, username: user.username, email: user.email, bio: user.bio } });
   } catch (e) {
-    console.error('登录错误:', e.message);
+    logger.error({ err: e.message }, '登录错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -211,7 +263,6 @@ app.get('/api/auth/me', authRequired, (req, res) => {
   res.json(user);
 });
 
-// 更新个人简介
 app.put('/api/auth/profile', authRequired, (req, res) => {
   try {
     const bio = sanitize(req.body.bio || '');
@@ -223,7 +274,6 @@ app.put('/api/auth/profile', authRequired, (req, res) => {
   }
 });
 
-// 用户统计
 app.get('/api/auth/stats', authRequired, (req, res) => {
   try {
     const poemCount = db.prepare('SELECT COUNT(*) AS c FROM poems WHERE user_id = ?').get(req.user.id).c;
@@ -241,7 +291,6 @@ app.get('/api/auth/stats', authRequired, (req, res) => {
   }
 });
 
-// 用户公开信息
 app.get('/api/users/:id', (req, res) => {
   try {
     const user = stmts.getUserById.get(req.params.id);
@@ -252,8 +301,7 @@ app.get('/api/users/:id', (req, res) => {
       FROM poems p
       LEFT JOIN (SELECT poem_id, SUM(value) AS score FROM votes GROUP BY poem_id) vs ON p.id = vs.poem_id
       WHERE p.user_id = ?
-      ORDER BY p.created_at DESC
-      LIMIT 50
+      ORDER BY p.created_at DESC LIMIT 50
     `).all(req.params.id);
     res.json({ user, poems });
   } catch (e) {
@@ -269,20 +317,10 @@ app.get('/api/poems', (req, res) => {
     const limit = Math.min(Math.max(1, parseInt(req.query.limit) || 20), 50);
     const offset = (page - 1) * limit;
     const poems = listPoems(sort, limit, offset);
-
-    // 简单估算总数（用于分页信息）
     const total = db.prepare('SELECT COUNT(*) AS count FROM poems').get().count;
-
-    res.json({
-      poems,
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-      hasMore: offset + limit < total
-    });
+    res.json({ poems, page, limit, total, totalPages: Math.ceil(total / limit), hasMore: offset + limit < total });
   } catch (e) {
-    console.error('获取诗词列表错误:', e.message);
+    logger.error({ err: e.message }, '获取诗词列表错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -295,7 +333,7 @@ app.get('/api/poems/mine', authRequired, (req, res) => {
     const poems = stmts.getUserPoems.all(req.user.id, limit, offset);
     res.json({ poems, page });
   } catch (e) {
-    console.error('获取我的诗词错误:', e.message);
+    logger.error({ err: e.message }, '获取我的诗词错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -307,7 +345,6 @@ app.get('/api/poems/:id', optionalAuth, (req, res) => {
     const poem = stmts.getPoemById.get(poemId);
     if (!poem) return res.status(404).json({ error: '诗词不存在' });
     const comments = stmts.getComments.all(poem.id);
-    // 获取当前用户的投票（如果已登录）
     let userVote = 0;
     if (req.user) {
       const vote = stmts.getUserVote.get(req.user.id, poem.id);
@@ -315,28 +352,25 @@ app.get('/api/poems/:id', optionalAuth, (req, res) => {
     }
     res.json({ poem, comments, userVote });
   } catch (e) {
-    console.error('获取诗词详情错误:', e.message);
+    logger.error({ err: e.message }, '获取诗词详情错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-app.post('/api/poems', authRequired, (req, res) => {
+app.post('/api/poems', postLimiter, authRequired, (req, res) => {
   try {
     const title = sanitize(req.body.title);
     const content = sanitize(req.body.content);
     const style = sanitize(req.body.style) || '其他';
     const emotion = sanitize(req.body.emotion) || '';
-
-    if (!title || !content) {
-      return res.status(400).json({ error: '诗题和内容不能为空' });
-    }
+    if (!title || !content) return res.status(400).json({ error: '诗题和内容不能为空' });
     if (title.length > 100) return res.status(400).json({ error: '诗题最多100字' });
     if (content.length > 2000) return res.status(400).json({ error: '内容最多2000字' });
-
     const result = stmts.createPoem.run(req.user.id, title, content, style, emotion);
+    logger.info({ userId: req.user.id, poemId: result.lastInsertRowid }, '新诗词发表');
     res.json({ id: result.lastInsertRowid, message: '发表成功！' });
   } catch (e) {
-    console.error('发表诗词错误:', e.message);
+    logger.error({ err: e.message }, '发表诗词错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -351,7 +385,7 @@ app.delete('/api/poems/:id', authRequired, (req, res) => {
     stmts.deletePoem.run(poemId, req.user.id);
     res.json({ message: '已删除' });
   } catch (e) {
-    console.error('删除诗词错误:', e.message);
+    logger.error({ err: e.message }, '删除诗词错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -362,9 +396,7 @@ app.post('/api/poems/:id/vote', authRequired, (req, res) => {
     const poemId = parseInt(req.params.id);
     if (isNaN(poemId)) return res.status(400).json({ error: '无效的诗词ID' });
     const value = parseInt(req.body.value);
-    if (value !== 1 && value !== -1) {
-      return res.status(400).json({ error: '投票值无效' });
-    }
+    if (value !== 1 && value !== -1) return res.status(400).json({ error: '投票值无效' });
     const poem = stmts.getPoemById.get(poemId);
     if (!poem) return res.status(404).json({ error: '诗词不存在' });
     if (poem.user_id === req.user.id) return res.status(400).json({ error: '不能给自己的作品投票' });
@@ -372,7 +404,7 @@ app.post('/api/poems/:id/vote', authRequired, (req, res) => {
     const score = stmts.getVoteScore.get(poem.id);
     res.json({ score: score.score });
   } catch (e) {
-    console.error('投票错误:', e.message);
+    logger.error({ err: e.message }, '投票错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -390,7 +422,7 @@ app.post('/api/poems/:id/comments', authRequired, (req, res) => {
     const result = stmts.createComment.run(req.user.id, poem.id, content);
     res.json({ id: result.lastInsertRowid, message: '评论成功！' });
   } catch (e) {
-    console.error('评论错误:', e.message);
+    logger.error({ err: e.message }, '评论错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
@@ -405,14 +437,12 @@ app.delete('/api/comments/:id', authRequired, (req, res) => {
     stmts.deleteComment.run(commentId, req.user.id);
     res.json({ message: '已删除' });
   } catch (e) {
-    console.error('删除评论错误:', e.message);
+    logger.error({ err: e.message }, '删除评论错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
 // ============ 视频 API ============
-
-// 视频列表
 app.get('/api/videos', (req, res) => {
   try {
     const sort = ALLOWED_SORTS.includes(req.query.sort) ? req.query.sort : 'newest';
@@ -423,12 +453,11 @@ app.get('/api/videos', (req, res) => {
     const total = db.prepare('SELECT COUNT(*) AS count FROM videos').get().count;
     res.json({ videos, page, limit, total, totalPages: Math.ceil(total / limit), hasMore: offset + limit < total });
   } catch (e) {
-    console.error('获取视频列表错误:', e.message);
+    logger.error({ err: e.message }, '获取视频列表错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-// 我的视频
 app.get('/api/videos/mine', authRequired, (req, res) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -437,12 +466,11 @@ app.get('/api/videos/mine', authRequired, (req, res) => {
     const videos = stmts.getUserVideos.all(req.user.id, limit, offset);
     res.json({ videos, page });
   } catch (e) {
-    console.error('获取我的视频错误:', e.message);
+    logger.error({ err: e.message }, '获取我的视频错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-// 视频详情
 app.get('/api/videos/:id', optionalAuth, (req, res) => {
   try {
     const id = parseInt(req.params.id);
@@ -451,13 +479,12 @@ app.get('/api/videos/:id', optionalAuth, (req, res) => {
     if (!video) return res.status(404).json({ error: '视频不存在' });
     res.json({ video });
   } catch (e) {
-    console.error('获取视频详情错误:', e.message);
+    logger.error({ err: e.message }, '获取视频详情错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-// 上传视频
-app.post('/api/videos/upload', authRequired, rateLimit(5, 60000), (req, res) => {
+app.post('/api/videos/upload', authRequired, postLimiter, (req, res) => {
   upload.single('video')(req, res, (err) => {
     if (err) {
       if (err instanceof multer.MulterError) {
@@ -474,19 +501,16 @@ app.post('/api/videos/upload', authRequired, rateLimit(5, 60000), (req, res) => 
       if (title.length > 100) return res.status(400).json({ error: '标题最多100字' });
       if (description.length > 1000) return res.status(400).json({ error: '描述最多1000字' });
       const result = stmts.createVideo.run(req.user.id, title, description, req.file.filename, req.file.originalname, req.file.size);
+      logger.info({ userId: req.user.id, videoId: result.lastInsertRowid }, '新视频上传');
       res.json({ id: result.lastInsertRowid, filename: req.file.filename, message: '视频上传成功！' });
     } catch (e) {
-      console.error('上传视频错误:', e.message);
-      // 清理已上传的文件
-      if (req.file && req.file.path) {
-        try { fs.unlinkSync(req.file.path); } catch (_) {}
-      }
+      logger.error({ err: e.message }, '上传视频错误');
+      if (req.file && req.file.path) { try { fs.unlinkSync(req.file.path); } catch (_) {} }
       res.status(500).json({ error: '服务器内部错误' });
     }
   });
 });
 
-// 删除视频
 app.delete('/api/videos/:id', authRequired, (req, res) => {
   try {
     const id = parseInt(req.params.id);
@@ -494,18 +518,16 @@ app.delete('/api/videos/:id', authRequired, (req, res) => {
     const video = stmts.getVideoById.get(id);
     if (!video) return res.status(404).json({ error: '视频不存在' });
     if (video.user_id !== req.user.id) return res.status(403).json({ error: '只能删除自己的视频' });
-    // 删除文件
     const filepath = path.join(UPLOADS_DIR, video.filename);
     try { fs.unlinkSync(filepath); } catch (_) {}
     stmts.deleteVideo.run(id, req.user.id);
     res.json({ message: '已删除' });
   } catch (e) {
-    console.error('删除视频错误:', e.message);
+    logger.error({ err: e.message }, '删除视频错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-// 点赞视频
 app.post('/api/videos/:id/like', authRequired, (req, res) => {
   try {
     const id = parseInt(req.params.id);
@@ -516,13 +538,12 @@ app.post('/api/videos/:id/like', authRequired, (req, res) => {
     const updated = stmts.getVideoById.get(id);
     res.json({ likes: updated.likes });
   } catch (e) {
-    console.error('点赞视频错误:', e.message);
+    logger.error({ err: e.message }, '点赞视频错误');
     res.status(500).json({ error: '服务器内部错误' });
   }
 });
 
-// ============ 健康检查 ============
-// ============ 订阅 API ============
+// ============ 订阅 API（含邮件通知） ============
 app.post('/api/subscribe', (req, res) => {
   try {
     const email = (req.body.email || '').trim().toLowerCase();
@@ -531,11 +552,20 @@ app.post('/api/subscribe', (req, res) => {
     }
     if (email.length > 200) return res.status(400).json({ error: '邮箱地址过长' });
     stmts.subscribe.run(email);
-    // 如果之前退订了，重新激活
     db.prepare('UPDATE subscribers SET active = 1 WHERE email = ?').run(email);
+    logger.info({ email }, '新订阅');
+    // 发送欢迎邮件
+    sendEmail(email, '欢迎订阅诂论 Gulun 每日诗词',
+      '<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif">'
+      + '<h2 style="color:#2C3E2D">诂论 Gulun</h2>'
+      + '<p>感谢订阅！每天早上8点，一首精选诗词将送抵你的邮箱。</p>'
+      + '<p style="color:#8B7355">以诗为桥，连接古今，跨越语言。</p>'
+      + '<p style="font-size:12px;color:#999">如需退订，请访问网站底部链接。</p>'
+      + '</div>'
+    );
     res.json({ ok: true, message: '订阅成功！' });
   } catch (e) {
-    console.error('订阅错误:', e.message);
+    logger.error({ err: e.message }, '订阅错误');
     res.status(500).json({ error: '订阅失败' });
   }
 });
@@ -556,31 +586,109 @@ app.get('/api/subscribers/count', (req, res) => {
   res.json({ count });
 });
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', time: new Date().toISOString() });
+// 发送每日诗词（管理员调用或 cron）
+app.post('/api/admin/send-daily-poem', authRequired, async (req, res) => {
+  try {
+    const poem = db.prepare(`
+      SELECT p.*, u.username AS author_name FROM poems p
+      JOIN users u ON p.user_id = u.id
+      ORDER BY RANDOM() LIMIT 1
+    `).get();
+    if (!poem) return res.status(404).json({ error: '暂无诗词' });
+
+    const subscribers = stmts.getActiveSubscribers.all();
+    let sent = 0;
+    for (const sub of subscribers) {
+      const html = '<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif">'
+        + '<h2 style="color:#2C3E2D">' + poem.title + '</h2>'
+        + '<p style="color:#8B7355">' + poem.author_name + '</p>'
+        + '<pre style="white-space:pre-wrap;font-size:16px;line-height:2">' + poem.content + '</pre>'
+        + '<p style="font-size:12px;color:#999"><a href="http://124.221.112.71">诂论 Gulun</a> · 每日诗词</p>'
+        + '</div>';
+      if (await sendEmail(sub.email, '每日诗词: ' + poem.title, html)) sent++;
+    }
+    logger.info({ poemId: poem.id, sent, total: subscribers.length }, '每日诗词发送完成');
+    res.json({ sent, total: subscribers.length, poem: poem.title });
+  } catch (e) {
+    logger.error({ err: e.message }, '发送每日诗词错误');
+    res.status(500).json({ error: '发送失败' });
+  }
 });
 
-// ============ 404 处理 ============
+// ============ 健康检查（增强版） ============
+app.get('/api/health', (req, res) => {
+  let dbStatus = 'ok';
+  try { db.prepare('SELECT 1').get(); } catch (e) { dbStatus = 'error: ' + e.message; }
+  res.json({
+    status: 'ok',
+    time: new Date().toISOString(),
+    uptime: Math.floor(process.uptime()),
+    db: dbStatus,
+    smtp: !!mailTransporter,
+    memory: Math.round(process.memoryUsage().rss / 1024 / 1024) + 'MB',
+  });
+});
+
+// ============ 数据库备份 ============
+app.get('/api/admin/backup', authRequired, (req, res) => {
+  try {
+    const dbPath = path.join(__dirname, 'gulun.db');
+    const backupPath = path.join(__dirname, 'gulun-backup-' + Date.now() + '.db');
+    db.backup(backupPath).then(() => {
+      res.download(backupPath, 'gulun-backup.db', () => {
+        try { fs.unlinkSync(backupPath); } catch (_) {}
+      });
+    }).catch((e) => {
+      logger.error({ err: e.message }, '备份失败');
+      res.status(500).json({ error: '备份失败' });
+    });
+  } catch (e) {
+    res.status(500).json({ error: '备份失败' });
+  }
+});
+
+// ============ 404 ============
 app.use((req, res) => {
   res.status(404).json({ error: '接口不存在' });
 });
 
 // ============ 全局错误处理 ============
 app.use((err, req, res, next) => {
-  console.error('未捕获错误:', err.message);
+  logger.error({ err: err.message, stack: err.stack }, '未捕获错误');
   res.status(500).json({ error: '服务器内部错误' });
 });
 
-// ============ 启动 ============
-app.listen(PORT, () => {
+// ============ 优雅关闭 (Graceful Shutdown) ============
+function gracefulShutdown(signal) {
+  logger.info(signal + ' 收到，正在优雅关闭...');
+  // 关闭 Express 服务器
+  server.close(() => {
+    logger.info('HTTP 服务器已关闭');
+    // 关闭数据库
+    try { db.close(); logger.info('数据库已关闭'); } catch (e) {}
+    process.exit(0);
+  });
+  // 10秒超时强制退出
+  setTimeout(() => {
+    logger.error('强制退出（超时）');
+    process.exit(1);
+  }, 10000);
+}
+
+const server = app.listen(PORT, () => {
   const usingDefaultSecret = JWT_SECRET === 'gulun_poetry_community_secret_2026';
-  console.log('');
-  console.log('  🏔️  诂论 Gulun 诗词社区服务器已启动');
-  console.log(`  📡  http://localhost:${PORT}`);
-  console.log(`  📡  http://localhost:${PORT}/api/poems`);
-  console.log(`  🔒  JWT_SECRET: ${usingDefaultSecret ? '⚠️  使用默认值，生产环境请设置环境变量 JWT_SECRET' : '✅ 已自定义'}`);
-  if (usingDefaultSecret) {
-    console.log('  ⚠️  警告：使用默认 JWT 密钥不安全！请设置环境变量 JWT_SECRET=<随机字符串>');
-  }
-  console.log('');
+  logger.info('');
+  logger.info('🏔️  诂论 Gulun 诗词社区服务器已启动');
+  logger.info('📡  http://localhost:' + PORT);
+  logger.info('🔒  JWT_SECRET: ' + (usingDefaultSecret ? '⚠️  使用默认值（不安全）' : '✅ 已自定义'));
+  logger.info('📧  SMTP: ' + (mailTransporter ? '✅ 已配置' : '⚠️  未配置'));
+  logger.info('🗜️  Gzip 压缩: ✅');
+  logger.info('🛡️  安全头 (helmet): ✅');
+  logger.info('');
+});
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('unhandledRejection', (reason) => {
+  logger.error({ err: reason }, '未处理的 Promise 拒绝');
 });

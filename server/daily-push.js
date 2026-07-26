@@ -112,7 +112,9 @@ function sendEmail(to, subject, html) {
     var net = require('net');
     var tls = require('tls');
 
-    var socket = tls.connect(SMTP_PORT, SMTP_HOST, { rejectUnauthorized: false }, function() {
+    // 生产环境不应跳过 TLS 验证。如遇自签证书问题，请配置正确的 CA 而非禁用验证。
+    var rejectUnauth = process.env.NODE_ENV === 'production' ? true : false;
+    var socket = tls.connect(SMTP_PORT, SMTP_HOST, { rejectUnauthorized: rejectUnauth }, function() {
       var cmd = function(c, expect) {
         return new Promise(function(ok, fail) {
           socket.write(c + '\r\n');

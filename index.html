@@ -55,8 +55,14 @@
 <!-- 预连接（仅保留国内可用 CDN） -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
-<!-- 关键 CSS 预加载 -->
+<!-- 关键资源预加载 -->
 <link rel="preload" href="css/style.css" as="style">
+<link rel="modulepreload" href="js/data-loader.js">
+<link rel="modulepreload" href="js/app.js">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+<!-- 缓存策略提示 -->
+<meta http-equiv="Cache-Control" content="public, max-age=86400">
 
 <!--
   Google Fonts 已移除 — 改用系统字体栈：
@@ -70,14 +76,7 @@
 <!-- 主样式立即加载 -->
 <link rel="stylesheet" href="css/style.css">
 
-<!-- 暗色模式防闪烁脚本（内联，在 DOM 渲染前执行） -->
-<script>
-(function(){
-  var saved = localStorage.getItem('gulun_dark_mode');
-  if (saved === 'dark') document.body.setAttribute('data-theme', 'dark');
-})();
-</script>
-
+<!-- 暗色模式防闪烁脚本已移至 <body> 开头，确保 document.body 可用 -->
 <!-- ====== 百度统计 ====== -->
 <!-- 替换 ID: 注册后把 hm.src 中的 "?" 改为你的 token -->
 <script>
@@ -102,6 +101,13 @@ gtag('config', 'G-XXXXXXXXXX');
 </script>
 </head>
 <body>
+<!-- 暗色模式防闪烁（必须在 <body> 开始处立即执行） -->
+<script>
+(function(){
+  var saved = localStorage.getItem('gulun_dark_mode');
+  if (saved === 'dark') document.body.setAttribute('data-theme', 'dark');
+})();
+</script>
 <!-- 无 JS 时的 SEO 回落内容（搜索引擎可见） -->
 <noscript>
   <header style="padding:40px 20px;text-align:center;background:#FAF8F5;font-family:Georgia,serif">
@@ -113,11 +119,9 @@ gtag('config', 'G-XXXXXXXXXX');
   </header>
 </noscript>
 
-<div id="app"><div class="app-loader"><div class="app-loader-spinner"></div><p>诂论 Gulun</p></div></div>
+<div id="app"><div class="app-loader"><div class="app-loader-spinner"></div><p>诂论 Gulun</p><p style="font-size:.75rem;color:var(--text-light);margin-top:4px;opacity:.6">以诗为桥 · 连接古今</p></div></div>
 
-<!-- Three.js 3D 引擎（延迟加载，不阻塞页面） -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.150.0/build/three.min.js" defer></script>
-
+<!-- Three.js 3D 引擎 — 由 3d-background.js 按需动态加载，不在首屏阻塞 -->
 <!-- 核心脚本 -->
 <script src="js/data-core.js" defer></script>
 <script src="js/data-dynasty-poems.js" defer></script>

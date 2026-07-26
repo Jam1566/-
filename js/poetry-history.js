@@ -6,7 +6,8 @@
 (function() {
   'use strict';
 
-  if (typeof THREE === 'undefined') return;
+  // 注意：Three.js 在需要时才动态加载（initTimeline3D / createSpatialMap3D 内处理）
+  // 不要在此处 return，否则整个模块的 render 函数都不会注册
 
   /* ==================================================================
      数据层
@@ -693,6 +694,15 @@
 
     var wrap = document.getElementById('history-3d-wrap');
     if (!wrap) return;
+
+    // Three.js 按需加载（使用全局共享加载器）
+    if (typeof THREE === 'undefined') {
+      wrap.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-light);font-family:var(--font-ui)"><div style="text-align:center"><div class="app-loader-spinner" style="margin:0 auto 16px"></div><p>加载诗词源流...</p></div></div>';
+      if (window.Gulun && window.Gulun.loadThreeJS) {
+        window.Gulun.loadThreeJS(function() { initTimeline3D(); });
+      }
+      return;
+    }
     var w = wrap.clientWidth;
     var h = wrap.clientHeight || 420;
 
@@ -970,6 +980,15 @@
 
     var wrap = document.getElementById('history-3d-wrap');
     if (!wrap) return;
+
+    // Three.js 按需加载
+    if (typeof THREE === 'undefined') {
+      wrap.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-light);font-family:var(--font-ui)"><div style="text-align:center"><div class="app-loader-spinner" style="margin:0 auto 16px"></div><p>加载诗词源流...</p></div></div>';
+      if (window.Gulun && window.Gulun.loadThreeJS) {
+        window.Gulun.loadThreeJS(function() { initSpatial3D(dynastyIdx); });
+      }
+      return;
+    }
     var w = wrap.clientWidth;
     var h = wrap.clientHeight || 420;
     var territory = TERRITORY_DATA[dynastyIdx];

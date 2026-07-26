@@ -2,15 +2,11 @@
  * 诂论 Gulun — 3D 山水背景
  * Three.js 程序化生成中国山水画风格的3D场景
  * 层叠山峰 · 云雾 · 水面 · 自动旋转
+ *
+ * 优化：Three.js 按需动态加载（仅首页 hero 出现时加载）
  */
 (function() {
   'use strict';
-
-  // 等待 Three.js 加载完成
-  if (typeof THREE === 'undefined') {
-    console.warn('Three.js 未加载，3D 背景将跳过。');
-    return;
-  }
 
   /* ========== 简易噪声函数 ========== */
   function noise2D(x, y) {
@@ -28,6 +24,31 @@
   var camera = null;
   var mountainsGroup = null;
   var cloudsGroup = null;
+  var _isPageVisible = true;
+  var observer = null;
+  var _pendingInit = false;
+
+  /* ========== 页面可见性管理 ========== */
+  function onVisibilityChange() {
+    _isPageVisible = !document.hidden;
+    if (_isPageVisible && _pendingInit) {
+      _pendingInit = false;
+      var hero = document.querySelector('.hero');
+      if (hero && !hero.querySelector('.hero-3d-canvas')) {
+        // 使用全局共享 Three.js 加载器
+        if (window.Gulun && window.Gulun.loadThreeJS) {
+          window.Gulun.loadThreeJS(function() {
+            if (typeof THREE !== 'undefined') initScene(hero);
+          });
+        }
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  // 使用 pagehide 替代 beforeunload 以确保清理
+  window.addEventListener('pagehide', cleanup);
+
+  // Three.js 动态加载已统一由 window.Gulun.loadThreeJS() 管理
 
   /* ========== 山体生成 ========== */
   function createMountainGeometry(radius, height, radialSegments, heightSegments, noiseStrength) {
@@ -277,11 +298,12 @@
     animate();
   }
 
-  /* ========== 动画循环 ========== */
+  /* ========== 动画循环（含页面可见性检查） ========== */
   function animate() {
     animFrameId = requestAnimationFrame(animate);
 
-    if (!renderer || !scene || !camera) return;
+    // 页面不可见时跳过渲染，节省 GPU/CPU
+    if (!_isPageVisible || !renderer || !scene || !camera) return;
 
     var time = performance.now() * 0.001;
 
@@ -348,13 +370,25 @@
     renderer.setSize(w, h);
   }
 
-  /* ========== 观察 Hero 元素出现 ========== */
-  var observer = null;
+  /* ========== 观察 Hero 元素出现（按需加载 Three.js） ========== */
 
   function checkAndInit() {
     var hero = document.querySelector('.hero');
-    if (hero && !hero.querySelector('.hero-3d-canvas')) {
-      initScene(hero);
+    if (!hero || hero.querySelector('.hero-3d-canvas')) return;
+
+    // 页面隐藏时不初始化，标记待处理
+    if (document.hidden) {
+      _pendingInit = true;
+      return;
+    }
+
+    // 使用全局共享 Three.js 加载器
+    if (window.Gulun && window.Gulun.loadThreeJS) {
+      window.Gulun.loadThreeJS(function() {
+        if (typeof THREE !== 'undefined' && hero && hero.parentNode) {
+          initScene(hero);
+        }
+      });
     }
   }
 
@@ -364,7 +398,8 @@
       checkAndInit();
     });
     observer.observe(appEl, { childList: true, subtree: true });
-    checkAndInit();
+    // 延迟 100ms 检查，等初始 DOM 渲染完成
+    setTimeout(checkAndInit, 100);
   }
 
   // 启动
