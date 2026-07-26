@@ -30,9 +30,6 @@ const BCRYPT_ROUNDS = 10;
 // ============ 结构化日志 (pino) ============
 const logger = require('pino')({
   level: process.env.LOG_LEVEL || 'info',
-  transport: process.env.NODE_ENV !== 'production'
-    ? { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss' } }
-    : undefined
 });
 
 // ============ 安全头 (helmet) ============
